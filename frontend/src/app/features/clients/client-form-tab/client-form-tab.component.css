@@ -1,0 +1,75 @@
+.client-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  max-width: 720px;
+}
+
+.client-form-title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.field input,
+.field select {
+  padding: 0.45rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.field input.invalid,
+.field select.invalid {
+  border-color: #c62828;
+}
+
+.field-error {
+  color: #c62828;
+  font-size: 0.75rem;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.actions button {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #fff;
+  background: #3f51b5;
+}
+
+.actions .delete-button {
+  background: #c62828;
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: #c62828;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.success {
+  grid-column: 1 / -1;
+  color: #2e7d32;
+  font-size: 0.85rem;
+  margin: 0;
+}

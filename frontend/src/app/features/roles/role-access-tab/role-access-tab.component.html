@@ -1,0 +1,42 @@
+<div class="access-tab">
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="hint">Cargando accesos...</p>
+  }
+
+  @for (group of groupedAssignedResources(); track group.container) {
+    <div class="access-group">
+      <h3 class="access-group-title">{{ group.container }}</h3>
+      <ul class="access-chips">
+        @for (resource of group.resources; track resource.id) {
+          <li class="access-chip">
+            {{ resource.label }}
+            @if (authService.hasAccess('roles.access.remove')) {
+              <button type="button" (click)="removeResource(resource.id)" title="Quitar acceso">×</button>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  } @empty {
+    <p class="hint">Este rol no tiene accesos asignados.</p>
+  }
+
+  @if (authService.hasAccess('roles.access.add') && availableResources().length > 0) {
+    <div class="add-access">
+      <select #resourceSelect>
+        @for (group of groupedAvailableResources(); track group.container) {
+          <optgroup [label]="group.container">
+            @for (resource of group.resources; track resource.id) {
+              <option [value]="resource.id">{{ resource.label }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+      <button type="button" (click)="addResource(resourceSelect.value)">Agregar acceso</button>
+    </div>
+  }
+</div>

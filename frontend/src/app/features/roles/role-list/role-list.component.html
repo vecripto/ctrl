@@ -1,0 +1,33 @@
+<div class="role-list">
+  <h2>Roles</h2>
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Accesos</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (role of roles(); track role.id) {
+        <tr
+          [class.selected]="selectedRoleService.selectedRole()?.id === role.id"
+          (click)="select(role)"
+        >
+          <td>{{ role.name }}</td>
+          <td>{{ role.description }}</td>
+          <td>{{ role.resourceCount }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="3" class="hint">No hay roles registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,32 @@
+<div class="user-tabs">
+  @if (selectedUserService.selectedUser(); as user) {
+    <div class="tab-headers">
+      <button
+        type="button"
+        class="tab-header"
+        [class.active]="activeTab() === 'roles'"
+        (click)="setActiveTab('roles')"
+      >
+        Roles
+      </button>
+      <button
+        type="button"
+        class="tab-header"
+        [class.active]="activeTab() === 'password'"
+        (click)="setActiveTab('password')"
+      >
+        Contraseña
+      </button>
+    </div>
+
+    <div class="tab-body">
+      @if (activeTab() === 'roles') {
+        <app-user-roles-tab />
+      } @else if (activeTab() === 'password') {
+        <app-user-password-tab />
+      }
+    </div>
+  } @else {
+    <p class="hint">Selecciona un usuario para ver sus detalles.</p>
+  }
+</div>

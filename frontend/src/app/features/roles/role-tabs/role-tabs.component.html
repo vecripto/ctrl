@@ -1,0 +1,17 @@
+<div class="role-tabs">
+  @if (selectedRoleService.selectedRole(); as role) {
+    <div class="tab-headers">
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'access'" (click)="setActiveTab('access')">
+        Accesos
+      </button>
+    </div>
+
+    <div class="tab-body">
+      @if (activeTab() === 'access') {
+        <app-role-access-tab />
+      }
+    </div>
+  } @else {
+    <p class="hint">Selecciona un rol para ver sus detalles.</p>
+  }
+</div>

@@ -1,0 +1,62 @@
+import { Component, effect, OnInit, signal, untracked } from '@angular/core';
+
+import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
+import { SelectedUserService } from '../../../core/services/selected-user.service';
+import { UserService } from '../../../core/services/user.service';
+import { UserSummary } from '../../../core/models/user.model';
+
+@Component({
+  selector: 'app-user-list',
+  standalone: true,
+  templateUrl: './user-list.component.html',
+  styleUrl: './user-list.component.css'
+})
+export class UserListComponent implements OnInit {
+  readonly users = signal<UserSummary[]>([]);
+  readonly loading = signal(false);
+
+  private lastHandledEvent: EntityChangeEvent | null = null;
+
+  constructor(
+    private readonly userService: UserService,
+    readonly selectedUserService: SelectedUserService,
+    private readonly eventBus: EntityEventBusService
+  ) {
+    effect(() => {
+      const event = this.eventBus.lastEvent();
+      const isNewRelevantEvent =
+        event && event !== this.lastHandledEvent && (event.entity === 'user-roles' || event.entity === 'user');
+
+      if (isNewRelevantEvent) {
+        this.lastHandledEvent = event;
+        untracked(() => this.loadUsers());
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  select(user: UserSummary): void {
+    this.selectedUserService.select(user);
+  }
+
+  private loadUsers(): void {
+    this.loading.set(true);
+    const previouslySelectedId = this.selectedUserService.selectedUser()?.id;
+
+    this.userService.listUsers().subscribe({
+      next: (users) => {
+        this.users.set(users);
+        this.loading.set(false);
+
+        if (previouslySelectedId != null) {
+          const refreshed = users.find((user) => user.id === previouslySelectedId) ?? null;
+          this.selectedUserService.select(refreshed);
+        }
+      },
+      error: () => this.loading.set(false)
+    });
+  }
+}

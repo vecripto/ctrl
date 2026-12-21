@@ -1,0 +1,40 @@
+<div class="client-list">
+  <div class="client-list-header">
+    <h2>Clientes</h2>
+    <button type="button" (click)="newClient()">Nuevo cliente</button>
+  </div>
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Documento</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (client of clients(); track client.id) {
+        <tr
+          [class.selected]="selectedClientService.selectedClient()?.id === client.id"
+          (click)="select(client)"
+        >
+          <td>{{ client.name }}</td>
+          <td>{{ client.personType === 'NATURAL' ? 'Natural' : 'Jurídica' }}</td>
+          <td>{{ client.documentTypeCode }} {{ client.documentNumber }}</td>
+          <td>{{ client.primaryPhone }}</td>
+          <td>{{ client.primaryEmail }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="hint">No hay clientes registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

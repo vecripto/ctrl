@@ -1,0 +1,26 @@
+<div class="shell">
+  <aside class="shell-menu">
+    <div class="shell-menu-header">
+      <span class="shell-menu-title">CTRL</span>
+      <span class="shell-menu-user">{{ authService.username() }}</span>
+    </div>
+
+    <nav class="shell-menu-nav">
+      @if (authService.hasAccess('menu.users')) {
+        <a routerLink="/app/users" routerLinkActive="active">Usuarios</a>
+      }
+      @if (authService.hasAccess('menu.roles')) {
+        <a routerLink="/app/roles" routerLinkActive="active">Roles</a>
+      }
+      @if (authService.hasAccess('menu.clients')) {
+        <a routerLink="/app/clients" routerLinkActive="active">Clientes</a>
+      }
+    </nav>
+
+    <button type="button" class="shell-logout" (click)="logout()">Cerrar sesión</button>
+  </aside>
+
+  <main class="shell-content">
+    <router-outlet />
+  </main>
+</div>

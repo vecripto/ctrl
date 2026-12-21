@@ -1,0 +1,72 @@
+.shell {
+  display: flex;
+  height: 100vh;
+  background: #f4f5f7;
+}
+
+.shell-menu {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  flex-shrink: 0;
+  background: #1f2430;
+  color: #fff;
+}
+
+.shell-menu-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shell-menu-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.shell-menu-user {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.shell-menu-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0.75rem 0;
+}
+
+.shell-menu-nav a {
+  padding: 0.65rem 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.shell-menu-nav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.shell-menu-nav a.active {
+  background: #3f51b5;
+  color: #fff;
+}
+
+.shell-logout {
+  margin: 1rem;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+
+.shell-content {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,33 @@
+<div class="roles-tab">
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="hint">Cargando roles...</p>
+  }
+
+  <ul class="role-chips">
+    @for (role of assignedRoles(); track role.id) {
+      <li class="role-chip">
+        {{ role.name }}
+        @if (authService.hasAccess('users.roles.remove')) {
+          <button type="button" (click)="removeRole(role.id)" title="Quitar rol">×</button>
+        }
+      </li>
+    } @empty {
+      <li class="hint">Este usuario no tiene roles asignados.</li>
+    }
+  </ul>
+
+  @if (authService.hasAccess('users.roles.add') && availableRoles().length > 0) {
+    <div class="add-role">
+      <select #roleSelect>
+        @for (role of availableRoles(); track role.id) {
+          <option [value]="role.id">{{ role.name }}</option>
+        }
+      </select>
+      <button type="button" (click)="addRole(roleSelect.value)">Agregar rol</button>
+    </div>
+  }
+</div>
