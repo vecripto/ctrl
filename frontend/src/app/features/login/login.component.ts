@@ -13,7 +13,6 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
-  readonly mode = signal<'login' | 'register'>('login');
   readonly errorMessage = signal<string | null>(null);
   readonly loading = signal(false);
 
@@ -26,16 +25,8 @@ export class LoginComponent {
   ) {
     this.form = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      email: ['']
+      password: ['', [Validators.required, Validators.minLength(6)]]
     });
-  }
-
-  toggleMode(): void {
-    this.mode.set(this.mode() === 'login' ? 'register' : 'login');
-    this.errorMessage.set(null);
-    this.form.get('email')?.setValidators(this.mode() === 'register' ? [Validators.required, Validators.email] : []);
-    this.form.get('email')?.updateValueAndValidity();
   }
 
   submit(): void {
@@ -47,13 +38,9 @@ export class LoginComponent {
     this.errorMessage.set(null);
     this.loading.set(true);
 
-    const { username, password, email } = this.form.getRawValue();
-    const request$ =
-      this.mode() === 'login'
-        ? this.authService.login({ username: username!, password: password! })
-        : this.authService.register({ username: username!, password: password!, email: email! });
+    const { username, password } = this.form.getRawValue();
 
-    request$.subscribe({
+    this.authService.login({ username: username!, password: password! }).subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigateByUrl('/app/users');

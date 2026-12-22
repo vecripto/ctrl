@@ -1,0 +1,62 @@
+.case-list {
+  height: 100%;
+  overflow: auto;
+  padding: 1rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.case-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.case-list-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.case-list-header button {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  background: #3f51b5;
+  color: #fff;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e3e8;
+  font-size: 0.9rem;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: #eef0f7;
+}
+
+tbody tr.selected {
+  background: #dde3f7;
+}
+
+.hint {
+  color: #777;
+  font-size: 0.85rem;
+}

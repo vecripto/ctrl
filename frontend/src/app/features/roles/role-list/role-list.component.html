@@ -1,5 +1,13 @@
 <div class="role-list">
-  <h2>Roles</h2>
+  <div class="role-list-header">
+    <h2>Roles</h2>
+    <div class="header-actions">
+      <button type="button" (click)="openCreateModal()">Nuevo rol</button>
+      @if (selectedRoleService.selectedRole(); as selected) {
+        <button type="button" (click)="openEditModal(selected)">Editar rol</button>
+      }
+    </div>
+  </div>
 
   @if (loading()) {
     <p class="hint">Cargando...</p>

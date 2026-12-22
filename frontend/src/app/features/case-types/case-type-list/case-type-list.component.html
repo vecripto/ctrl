@@ -1,0 +1,39 @@
+<div class="case-type-list">
+  <div class="case-type-list-header">
+    <h2>Tipos de caso</h2>
+    <div class="header-actions">
+      <button type="button" (click)="newCaseType()">Nuevo tipo de caso</button>
+      @if (selectedCaseTypeService.selectedCaseType() && authService.hasAccess('procedural-stages.create')) {
+        <button type="button" (click)="openAddStageModal()">Nueva etapa procesal</button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (caseType of caseTypes(); track caseType.id) {
+        <tr
+          [class.selected]="selectedCaseTypeService.selectedCaseType()?.id === caseType.id"
+          (click)="select(caseType)"
+        >
+          <td>{{ caseType.code }}</td>
+          <td>{{ caseType.name }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="2" class="hint">No hay tipos de caso registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

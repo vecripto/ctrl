@@ -1,0 +1,86 @@
+<div class="stages-tab">
+  @if (!selectedCaseTypeService.selectedCaseType()) {
+    <p class="hint">Selecciona un tipo de caso para ver sus etapas procesales.</p>
+  } @else {
+    <div class="stages-list">
+      <div class="stages-list-header">
+        <h3>Etapas procesales</h3>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      @if (loading()) {
+        <p class="hint">Cargando etapas...</p>
+      } @else if (stages().length === 0) {
+        <p class="hint">Este tipo de caso no tiene etapas procesales registradas.</p>
+      } @else if (stages().length === 1) {
+        @let stage = stages()[0];
+        <div class="stage-detail-panel">
+          <div class="detail-row">
+            <span class="detail-label">Orden</span>
+            <span>{{ stage.sequenceOrder }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Nombre</span>
+            <span>{{ stage.name }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Plazo</span>
+            <span>{{ stage.dueBusinessDays != null ? stage.dueBusinessDays + ' días hábiles' : 'Sin plazo' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Horas estimadas del abogado</span>
+            <span>{{ stage.estimatedHours }}</span>
+          </div>
+
+          <div class="detail-actions">
+            @if (authService.hasAccess('procedural-stages.update')) {
+              <button type="button" (click)="editStage(stage)">Editar</button>
+            }
+            @if (authService.hasAccess('procedural-stages.delete')) {
+              <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteStage(stage)">
+                Eliminar
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Orden</th>
+                <th>Nombre</th>
+                <th>Plazo</th>
+                <th>Horas estimadas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of stages(); track stage.id) {
+                <tr>
+                  <td>{{ stage.sequenceOrder }}</td>
+                  <td>{{ stage.name }}</td>
+                  <td>{{ stage.dueBusinessDays != null ? stage.dueBusinessDays + ' días hábiles' : 'Sin plazo' }}</td>
+                  <td>{{ stage.estimatedHours }}</td>
+                  <td class="actions-cell">
+                    @if (authService.hasAccess('procedural-stages.update')) {
+                      <button type="button" (click)="editStage(stage)">Editar</button>
+                    }
+                    @if (authService.hasAccess('procedural-stages.delete')) {
+                      <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteStage(stage)">
+                        Eliminar
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</div>

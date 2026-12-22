@@ -1,0 +1,13 @@
+<div class="accionante-tabs">
+  <div class="tab-headers">
+    <button type="button" class="tab-header" [class.active]="activeTab() === 'general'" (click)="setActiveTab('general')">
+      Datos generales
+    </button>
+  </div>
+
+  <div class="tab-body">
+    @if (activeTab() === 'general') {
+      <app-accionante-form-tab />
+    }
+  </div>
+</div>

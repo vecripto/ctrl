@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ctrl.backend.role.Role;
 import com.ctrl.backend.role.RoleRepository;
 import com.ctrl.backend.role.dto.RoleDto;
+import com.ctrl.backend.user.dto.UserCreateRequest;
 import com.ctrl.backend.user.dto.UserSummaryDto;
+import com.ctrl.backend.user.dto.UserUpdateRequest;
 
 @Service
 public class UserService {
@@ -26,9 +28,35 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserSummaryDto> listUsers() {
-        return userRepository.findAll().stream()
-                .map(user -> new UserSummaryDto(user.getId(), user.getUsername(), user.getEmail(), user.getRoles().size()))
-                .toList();
+        return userRepository.findAll().stream().map(this::toDto).toList();
+    }
+
+    @Transactional
+    public UserSummaryDto createUser(UserCreateRequest request) {
+        if (userRepository.existsByUsername(request.username())) {
+            throw new IllegalArgumentException("El usuario ya existe");
+        }
+
+        User user = new User();
+        user.setUsername(request.username());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setEmail(request.email());
+        userRepository.save(user);
+        return toDto(user);
+    }
+
+    @Transactional
+    public UserSummaryDto updateUser(Long userId, UserUpdateRequest request) {
+        User user = findUser(userId);
+
+        if (!user.getUsername().equals(request.username()) && userRepository.existsByUsername(request.username())) {
+            throw new IllegalArgumentException("El usuario ya existe");
+        }
+
+        user.setUsername(request.username());
+        user.setEmail(request.email());
+        userRepository.save(user);
+        return toDto(user);
     }
 
     @Transactional(readOnly = true)
@@ -70,5 +98,9 @@ public class UserService {
     private Role findRole(Long roleId) {
         return roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("El rol no existe"));
+    }
+
+    private UserSummaryDto toDto(User user) {
+        return new UserSummaryDto(user.getId(), user.getUsername(), user.getEmail(), user.getRoles().size());
     }
 }

@@ -1,0 +1,45 @@
+<div class="case-list">
+  <div class="case-list-header">
+    <h2>Casos</h2>
+    <div class="header-actions">
+      <button type="button" (click)="newCase()">Nuevo caso</button>
+      @if (selectedCaseService.selectedCase() && authService.hasAccess('cases.accionantes.add')) {
+        <button type="button" (click)="openAddAccionanteModal()">Agregar accionante</button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Tipo de caso</th>
+        <th>Accionantes</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (legalCase of cases(); track legalCase.id) {
+        <tr
+          [class.selected]="selectedCaseService.selectedCase()?.id === legalCase.id"
+          (click)="select(legalCase)"
+        >
+          <td>{{ legalCase.code }}</td>
+          <td>{{ legalCase.caseTypeName }}</td>
+          <td>{{ legalCase.accionanteCount }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="3" class="hint">No hay casos registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (showAddAccionanteModal()) {
+    <app-case-add-accionante-modal (closed)="showAddAccionanteModal.set(false)" />
+  }
+</div>

@@ -1,0 +1,40 @@
+<div class="accionante-list">
+  <div class="accionante-list-header">
+    <h2>Accionantes</h2>
+    <button type="button" (click)="newAccionante()">Nuevo accionante</button>
+  </div>
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Documento</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (accionante of accionantes(); track accionante.id) {
+        <tr
+          [class.selected]="selectedAccionanteService.selectedAccionante()?.id === accionante.id"
+          (click)="select(accionante)"
+        >
+          <td>{{ accionante.name }}</td>
+          <td>{{ accionante.personType === 'NATURAL' ? 'Natural' : 'Jurídica' }}</td>
+          <td>{{ accionante.documentTypeCode }} {{ accionante.documentNumber }}</td>
+          <td>{{ accionante.primaryPhone }}</td>
+          <td>{{ accionante.primaryEmail }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="hint">No hay accionantes registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

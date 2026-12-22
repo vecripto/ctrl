@@ -22,9 +22,21 @@ export const routes: Routes = [
           import('./features/roles/roles-master-detail.component').then((m) => m.RolesMasterDetailComponent)
       },
       {
-        path: 'clients',
+        path: 'accionantes',
         loadComponent: () =>
-          import('./features/clients/clients-master-detail.component').then((m) => m.ClientsMasterDetailComponent)
+          import('./features/accionantes/accionantes-master-detail.component').then((m) => m.AccionantesMasterDetailComponent)
+      },
+      {
+        path: 'cases',
+        loadComponent: () =>
+          import('./features/cases/cases-master-detail.component').then((m) => m.CasesMasterDetailComponent)
+      },
+      {
+        path: 'case-types',
+        loadComponent: () =>
+          import('./features/case-types/case-types-master-detail.component').then(
+            (m) => m.CaseTypesMasterDetailComponent
+          )
       }
     ]
   },

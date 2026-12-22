@@ -1,0 +1,22 @@
+<div class="case-tabs">
+  <div class="tab-headers">
+    <button type="button" class="tab-header" [class.active]="activeTab() === 'general'" (click)="setActiveTab('general')">
+      Datos generales
+    </button>
+    <button type="button" class="tab-header" [class.active]="activeTab() === 'accionantes'" (click)="setActiveTab('accionantes')">
+      Accionantes
+    </button>
+  </div>
+
+  <div class="tab-body">
+    @if (activeTab() === 'general') {
+      <app-case-form-tab />
+    } @else if (activeTab() === 'accionantes') {
+      @if (selectedCaseService.selectedCase()) {
+        <app-case-accionantes-tab />
+      } @else {
+        <p class="hint">Guarda el caso para poder asociar accionantes.</p>
+      }
+    }
+  </div>
+</div>

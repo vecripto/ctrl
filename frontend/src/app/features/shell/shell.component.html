@@ -12,8 +12,14 @@
       @if (authService.hasAccess('menu.roles')) {
         <a routerLink="/app/roles" routerLinkActive="active">Roles</a>
       }
-      @if (authService.hasAccess('menu.clients')) {
-        <a routerLink="/app/clients" routerLinkActive="active">Clientes</a>
+      @if (authService.hasAccess('menu.accionantes')) {
+        <a routerLink="/app/accionantes" routerLinkActive="active">Accionantes</a>
+      }
+      @if (authService.hasAccess('menu.cases')) {
+        <a routerLink="/app/cases" routerLinkActive="active">Casos</a>
+      }
+      @if (authService.hasAccess('menu.case-types')) {
+        <a routerLink="/app/case-types" routerLinkActive="active">Tipos de caso</a>
       }
     </nav>
 
@@ -24,3 +30,5 @@
     <router-outlet />
   </main>
 </div>
+
+<app-confirm-dialog />

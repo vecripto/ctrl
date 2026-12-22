@@ -14,3 +14,8 @@ export interface Role {
   description: string;
   resourceCount: number;
 }
+
+export interface RoleRequest {
+  name: string;
+  description: string;
+}

@@ -1,0 +1,110 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-panel {
+  background: #fff;
+  border-radius: 6px;
+  width: min(640px, 90vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e3e8;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #555;
+}
+
+.modal-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(160px, 1fr));
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.field input {
+  padding: 0.45rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.modal-results {
+  overflow: auto;
+  padding: 0 1.25rem 1.25rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e3e8;
+  font-size: 0.9rem;
+}
+
+.actions-cell {
+  text-align: right;
+}
+
+.actions-cell button {
+  padding: 0.35rem 0.7rem;
+  border: none;
+  border-radius: 4px;
+  background: #3f51b5;
+  color: #fff;
+  cursor: pointer;
+}
+
+.hint {
+  color: #777;
+  font-size: 0.85rem;
+  padding: 0 1.25rem 1rem;
+}
+
+.error {
+  color: #c62828;
+  font-size: 0.85rem;
+  margin: 0;
+  padding: 0 1.25rem;
+}

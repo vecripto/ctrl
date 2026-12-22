@@ -9,6 +9,7 @@ import com.ctrl.backend.resource.Resource;
 import com.ctrl.backend.resource.ResourceRepository;
 import com.ctrl.backend.resource.dto.ResourceDto;
 import com.ctrl.backend.role.dto.RoleDto;
+import com.ctrl.backend.role.dto.RoleRequest;
 
 @Service
 public class RoleService {
@@ -23,9 +24,34 @@ public class RoleService {
 
     @Transactional(readOnly = true)
     public List<RoleDto> listRoles() {
-        return roleRepository.findAll().stream()
-                .map(role -> new RoleDto(role.getId(), role.getName(), role.getDescription(), role.getResources().size()))
-                .toList();
+        return roleRepository.findAll().stream().map(this::toDto).toList();
+    }
+
+    @Transactional
+    public RoleDto createRole(RoleRequest request) {
+        if (roleRepository.existsByName(request.name())) {
+            throw new IllegalArgumentException("Ya existe un rol con ese nombre");
+        }
+
+        Role role = new Role();
+        role.setName(request.name());
+        role.setDescription(request.description());
+        roleRepository.save(role);
+        return toDto(role);
+    }
+
+    @Transactional
+    public RoleDto updateRole(Long roleId, RoleRequest request) {
+        Role role = findRole(roleId);
+
+        if (!role.getName().equals(request.name()) && roleRepository.existsByName(request.name())) {
+            throw new IllegalArgumentException("Ya existe un rol con ese nombre");
+        }
+
+        role.setName(request.name());
+        role.setDescription(request.description());
+        roleRepository.save(role);
+        return toDto(role);
     }
 
     @Transactional(readOnly = true)
@@ -61,5 +87,9 @@ public class RoleService {
     private Resource findResource(Long resourceId) {
         return resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new IllegalArgumentException("El recurso no existe"));
+    }
+
+    private RoleDto toDto(Role role) {
+        return new RoleDto(role.getId(), role.getName(), role.getDescription(), role.getResources().size());
     }
 }

@@ -2,6 +2,7 @@ package com.ctrl.backend.user;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,7 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ctrl.backend.role.dto.RoleDto;
 import com.ctrl.backend.security.RequiresResource;
 import com.ctrl.backend.user.dto.ChangePasswordRequest;
+import com.ctrl.backend.user.dto.UserCreateRequest;
 import com.ctrl.backend.user.dto.UserSummaryDto;
+import com.ctrl.backend.user.dto.UserUpdateRequest;
 
 import jakarta.validation.Valid;
 
@@ -33,6 +36,18 @@ public class UserController {
     @RequiresResource("menu.users")
     public List<UserSummaryDto> listUsers() {
         return userService.listUsers();
+    }
+
+    @PostMapping
+    @RequiresResource("users.create")
+    public ResponseEntity<UserSummaryDto> createUser(@Valid @RequestBody UserCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
+    }
+
+    @PutMapping("/{id}")
+    @RequiresResource("users.update")
+    public UserSummaryDto updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
+        return userService.updateUser(id, request);
     }
 
     @GetMapping("/{id}/roles")

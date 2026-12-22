@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { resourceHeaders } from '../http/resource-header';
 import { Role } from '../models/role.model';
-import { ChangePasswordRequest, UserSummary } from '../models/user.model';
+import { ChangePasswordRequest, UserCreateRequest, UserSummary, UserUpdateRequest } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -15,6 +15,14 @@ export class UserService {
 
   listUsers(): Observable<UserSummary[]> {
     return this.http.get<UserSummary[]>(this.apiUrl, { headers: resourceHeaders('menu.users') });
+  }
+
+  createUser(request: UserCreateRequest): Observable<UserSummary> {
+    return this.http.post<UserSummary>(this.apiUrl, request, { headers: resourceHeaders('users.create') });
+  }
+
+  updateUser(userId: number, request: UserUpdateRequest): Observable<UserSummary> {
+    return this.http.put<UserSummary>(`${this.apiUrl}/${userId}`, request, { headers: resourceHeaders('users.update') });
   }
 
   getRoles(userId: number): Observable<Role[]> {

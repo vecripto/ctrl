@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { resourceHeaders } from '../http/resource-header';
-import { Resource, Role } from '../models/role.model';
+import { Resource, Role, RoleRequest } from '../models/role.model';
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {
@@ -14,6 +14,14 @@ export class RoleService {
 
   listRoles(): Observable<Role[]> {
     return this.http.get<Role[]>(this.apiUrl);
+  }
+
+  createRole(request: RoleRequest): Observable<Role> {
+    return this.http.post<Role>(this.apiUrl, request, { headers: resourceHeaders('roles.create') });
+  }
+
+  updateRole(roleId: number, request: RoleRequest): Observable<Role> {
+    return this.http.put<Role>(`${this.apiUrl}/${roleId}`, request, { headers: resourceHeaders('roles.update') });
   }
 
   getResources(roleId: number): Observable<Resource[]> {

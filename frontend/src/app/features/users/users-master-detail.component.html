@@ -7,3 +7,7 @@
     <app-user-tabs />
   </section>
 </div>
+
+@if (userModalService.state()) {
+  <app-user-modal />
+}

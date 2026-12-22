@@ -2,6 +2,7 @@ import { Component, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedUserService } from '../../../core/services/selected-user.service';
+import { UserModalService } from '../../../core/services/user-modal.service';
 import { UserService } from '../../../core/services/user.service';
 import { UserSummary } from '../../../core/models/user.model';
 
@@ -20,6 +21,7 @@ export class UserListComponent implements OnInit {
   constructor(
     private readonly userService: UserService,
     readonly selectedUserService: SelectedUserService,
+    private readonly userModalService: UserModalService,
     private readonly eventBus: EntityEventBusService
   ) {
     effect(() => {
@@ -40,6 +42,14 @@ export class UserListComponent implements OnInit {
 
   select(user: UserSummary): void {
     this.selectedUserService.select(user);
+  }
+
+  openCreateModal(): void {
+    this.userModalService.openForCreate();
+  }
+
+  openEditModal(user: UserSummary): void {
+    this.userModalService.openForEdit(user);
   }
 
   private loadUsers(): void {

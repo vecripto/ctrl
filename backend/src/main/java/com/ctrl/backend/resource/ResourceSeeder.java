@@ -25,19 +25,43 @@ public class ResourceSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (resourceRepository.count() == 0) {
-            resourceRepository.saveAll(List.of(
+        List<Resource> definitions = List.of(
                     newResource("menu.users", "Menú Usuarios", ResourceType.MENU, "menu"),
                     newResource("menu.roles", "Menú Roles", ResourceType.MENU, "menu"),
+                    newResource("users.create", "Crear usuario", ResourceType.BUTTON, "users"),
+                    newResource("users.update", "Editar usuario", ResourceType.BUTTON, "users"),
                     newResource("users.roles.add", "Agregar rol a usuario", ResourceType.BUTTON, "users"),
                     newResource("users.roles.remove", "Quitar rol de usuario", ResourceType.BUTTON, "users"),
                     newResource("users.password.change", "Cambiar contraseña de usuario", ResourceType.BUTTON, "users"),
+                    newResource("roles.create", "Crear rol", ResourceType.BUTTON, "roles"),
+                    newResource("roles.update", "Editar rol", ResourceType.BUTTON, "roles"),
                     newResource("roles.access.add", "Agregar acceso a rol", ResourceType.BUTTON, "roles"),
                     newResource("roles.access.remove", "Quitar acceso de rol", ResourceType.BUTTON, "roles"),
-                    newResource("menu.clients", "Menú Clientes", ResourceType.MENU, "menu"),
-                    newResource("clients.create", "Crear cliente", ResourceType.BUTTON, "clients"),
-                    newResource("clients.update", "Editar cliente", ResourceType.BUTTON, "clients"),
-                    newResource("clients.delete", "Eliminar cliente", ResourceType.BUTTON, "clients")));
+                    newResource("menu.accionantes", "Menú Accionantes", ResourceType.MENU, "menu"),
+                    newResource("accionantes.create", "Crear accionante", ResourceType.BUTTON, "accionantes"),
+                    newResource("accionantes.update", "Editar accionante", ResourceType.BUTTON, "accionantes"),
+                    newResource("accionantes.delete", "Eliminar accionante", ResourceType.BUTTON, "accionantes"),
+                    newResource("menu.cases", "Menú Casos", ResourceType.MENU, "menu"),
+                    newResource("cases.create", "Crear caso", ResourceType.BUTTON, "cases"),
+                    newResource("cases.update", "Editar caso", ResourceType.BUTTON, "cases"),
+                    newResource("cases.delete", "Eliminar caso", ResourceType.BUTTON, "cases"),
+                    newResource("cases.accionantes.add", "Agregar accionante a caso", ResourceType.BUTTON, "cases"),
+                    newResource("cases.accionantes.remove", "Quitar accionante de caso", ResourceType.BUTTON, "cases"),
+                    newResource("menu.procedural-stages", "Menú Etapas procesales", ResourceType.MENU, "menu"),
+                    newResource("procedural-stages.create", "Crear etapa procesal", ResourceType.BUTTON, "procedural-stages"),
+                    newResource("procedural-stages.update", "Editar etapa procesal", ResourceType.BUTTON, "procedural-stages"),
+                    newResource("procedural-stages.delete", "Eliminar etapa procesal", ResourceType.BUTTON, "procedural-stages"),
+                    newResource("menu.case-types", "Menú Tipos de caso", ResourceType.MENU, "menu"),
+                    newResource("case-types.create", "Crear tipo de caso", ResourceType.BUTTON, "case-types"),
+                    newResource("case-types.update", "Editar tipo de caso", ResourceType.BUTTON, "case-types"),
+                    newResource("case-types.delete", "Eliminar tipo de caso", ResourceType.BUTTON, "case-types"));
+
+        List<Resource> missing = definitions.stream()
+                .filter(resource -> !resourceRepository.existsByKey(resource.getKey()))
+                .toList();
+
+        if (!missing.isEmpty()) {
+            resourceRepository.saveAll(missing);
         }
 
         roleRepository.findByName("ADMIN").ifPresent(admin -> {

@@ -1,0 +1,13 @@
+<div class="master-detail">
+  <section class="master-pane">
+    <app-case-type-list />
+  </section>
+
+  <section class="detail-pane">
+    <app-case-type-tabs />
+  </section>
+</div>
+
+@if (stageModalService.state()) {
+  <app-case-type-stage-modal />
+}

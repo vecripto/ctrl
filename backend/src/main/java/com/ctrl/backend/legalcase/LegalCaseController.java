@@ -1,0 +1,83 @@
+package com.ctrl.backend.legalcase;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ctrl.backend.accionante.dto.AccionanteDto;
+import com.ctrl.backend.legalcase.dto.LegalCaseDto;
+import com.ctrl.backend.legalcase.dto.LegalCaseRequest;
+import com.ctrl.backend.security.RequiresResource;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/legal-cases")
+public class LegalCaseController {
+
+    private final LegalCaseService legalCaseService;
+
+    public LegalCaseController(LegalCaseService legalCaseService) {
+        this.legalCaseService = legalCaseService;
+    }
+
+    @GetMapping
+    @RequiresResource("menu.cases")
+    public List<LegalCaseDto> listCases() {
+        return legalCaseService.listCases();
+    }
+
+    @GetMapping("/{id}")
+    @RequiresResource("menu.cases")
+    public LegalCaseDto getCase(@PathVariable Long id) {
+        return legalCaseService.getCase(id);
+    }
+
+    @PostMapping
+    @RequiresResource("cases.create")
+    public ResponseEntity<LegalCaseDto> createCase(@Valid @RequestBody LegalCaseRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(legalCaseService.createCase(request));
+    }
+
+    @PutMapping("/{id}")
+    @RequiresResource("cases.update")
+    public LegalCaseDto updateCase(@PathVariable Long id, @Valid @RequestBody LegalCaseRequest request) {
+        return legalCaseService.updateCase(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @RequiresResource("cases.delete")
+    public ResponseEntity<Void> deleteCase(@PathVariable Long id) {
+        legalCaseService.deleteCase(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/accionantes")
+    @RequiresResource("menu.cases")
+    public List<AccionanteDto> getAccionantes(@PathVariable Long id) {
+        return legalCaseService.getAccionantesForCase(id);
+    }
+
+    @PostMapping("/{id}/accionantes/{accionanteId}")
+    @RequiresResource("cases.accionantes.add")
+    public ResponseEntity<Void> assignAccionante(@PathVariable Long id, @PathVariable Long accionanteId) {
+        legalCaseService.assignAccionante(id, accionanteId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/accionantes/{accionanteId}")
+    @RequiresResource("cases.accionantes.remove")
+    public ResponseEntity<Void> removeAccionante(@PathVariable Long id, @PathVariable Long accionanteId) {
+        legalCaseService.removeAccionante(id, accionanteId);
+        return ResponseEntity.noContent().build();
+    }
+}

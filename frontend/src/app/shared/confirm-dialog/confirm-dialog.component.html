@@ -1,0 +1,19 @@
+@if (confirmDialogService.request(); as request) {
+  <div class="modal-overlay" (click)="cancel()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Confirmar acción</h3>
+        <button type="button" class="modal-close" (click)="cancel()" title="Cerrar">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p>{{ request.message }}</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="confirm-button" (click)="confirm()">Aceptar</button>
+        <button type="button" class="cancel-button" (click)="cancel()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+}
