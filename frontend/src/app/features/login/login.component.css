@@ -50,3 +50,14 @@ button:disabled {
   margin: 0;
   font-size: 0.9rem;
 }
+
+.hint {
+  color: #555;
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.secondary-button {
+  background: #777;
+}

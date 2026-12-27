@@ -7,36 +7,41 @@
     <p class="hint">Cargando accesos...</p>
   }
 
-  @for (group of groupedAssignedResources(); track group.container) {
-    <div class="access-group">
-      <h3 class="access-group-title">{{ group.container }}</h3>
-      <ul class="access-chips">
-        @for (resource of group.resources; track resource.id) {
-          <li class="access-chip">
-            {{ resource.label }}
-            @if (authService.hasAccess('roles.access.remove')) {
-              <button type="button" (click)="removeResource(resource.id)" title="Quitar acceso">×</button>
-            }
-          </li>
-        }
-      </ul>
+  @for (group of menuGroups(); track group.menu.id) {
+    <div class="menu-group">
+      <div class="menu-row">
+        <label class="toggle">
+          <input
+            type="checkbox"
+            [checked]="isAssigned(group.menu.id)"
+            [disabled]="isSaving(group.menu.id) || !canToggle(group.menu.id)"
+            (change)="toggleResource(group.menu, $any($event.target).checked)"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="menu-label">{{ group.menu.label }}</span>
+      </div>
+
+      @if (group.buttons.length > 0) {
+        <ul class="button-list">
+          @for (button of group.buttons; track button.id) {
+            <li class="button-row">
+              <label class="toggle">
+                <input
+                  type="checkbox"
+                  [checked]="isAssigned(button.id)"
+                  [disabled]="isSaving(button.id) || !canToggle(button.id)"
+                  (change)="toggleResource(button, $any($event.target).checked)"
+                />
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="button-label">{{ button.label }}</span>
+            </li>
+          }
+        </ul>
+      }
     </div>
   } @empty {
-    <p class="hint">Este rol no tiene accesos asignados.</p>
-  }
-
-  @if (authService.hasAccess('roles.access.add') && availableResources().length > 0) {
-    <div class="add-access">
-      <select #resourceSelect>
-        @for (group of groupedAvailableResources(); track group.container) {
-          <optgroup [label]="group.container">
-            @for (resource of group.resources; track resource.id) {
-              <option [value]="resource.id">{{ resource.label }}</option>
-            }
-          </optgroup>
-        }
-      </select>
-      <button type="button" (click)="addResource(resourceSelect.value)">Agregar acceso</button>
-    </div>
+    <p class="hint">No hay opciones de menú registradas.</p>
   }
 </div>

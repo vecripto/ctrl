@@ -13,6 +13,7 @@ import com.ctrl.backend.auth.dto.AuthResponse;
 import com.ctrl.backend.auth.dto.LoginRequest;
 import com.ctrl.backend.auth.dto.MeResponse;
 import com.ctrl.backend.auth.dto.RegisterRequest;
+import com.ctrl.backend.auth.dto.SetupStatusResponse;
 
 import jakarta.validation.Valid;
 
@@ -24,6 +25,11 @@ public class AuthController {
 
     public AuthController(AuthService authService) {
         this.authService = authService;
+    }
+
+    @GetMapping("/setup-status")
+    public ResponseEntity<SetupStatusResponse> setupStatus() {
+        return ResponseEntity.ok(authService.getSetupStatus());
     }
 
     @PostMapping("/register")

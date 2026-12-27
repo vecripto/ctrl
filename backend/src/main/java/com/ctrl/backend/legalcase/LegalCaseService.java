@@ -128,7 +128,7 @@ public class LegalCaseService {
         String prefix = DateTimeFormatter.ofPattern("yyyyDDD").format(Instant.now().atZone(ZoneId.systemDefault()));
         long sequence = nextSequenceForPrefix(prefix);
         String base = String.format("%s-%05d", prefix, sequence);
-        return String.format("%s-%04d", base, hashOf(base));
+        return reorderByOddEvenPositions(String.format("%s-%04d", base, hashOf(base)));
     }
 
     private int hashOf(String value) {
@@ -144,6 +144,24 @@ public class LegalCaseService {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("No se pudo generar el hash del código del caso", e);
         }
+    }
+
+    public static String reorderByOddEvenPositions(String input) {
+        int length = input.length();
+        char[] result = new char[length];
+
+        int oddIndex = 0;
+        int evenIndex = (length + 1) / 2;
+
+        for (int i = 0; i < length; i++) {
+            if (i % 2 == 0) {
+                result[oddIndex++] = input.charAt(i);
+            } else {
+                result[evenIndex++] = input.charAt(i);
+            }
+        }
+
+        return new String(result);
     }
 
     private long nextSequenceForPrefix(String prefix) {

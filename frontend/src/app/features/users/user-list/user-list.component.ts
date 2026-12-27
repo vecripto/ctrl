@@ -1,5 +1,6 @@
 import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
+import { AuthService } from '../../../core/services/auth.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedUserService } from '../../../core/services/selected-user.service';
 import { UserModalService } from '../../../core/services/user-modal.service';
@@ -31,6 +32,7 @@ export class UserListComponent implements OnInit {
   constructor(
     private readonly userService: UserService,
     readonly selectedUserService: SelectedUserService,
+    readonly authService: AuthService,
     private readonly userModalService: UserModalService,
     private readonly eventBus: EntityEventBusService
   ) {

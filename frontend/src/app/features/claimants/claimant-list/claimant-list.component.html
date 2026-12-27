@@ -2,7 +2,9 @@
   <div class="claimant-list-header">
     <h2>Accionantes</h2>
     <div class="header-actions">
-      <button type="button" (click)="openCreateModal()">Nuevo accionante</button>
+      @if (authService.hasAccess('claimants.create')) {
+        <button type="button" (click)="openCreateModal()">Nuevo accionante</button>
+      }
       @if (selectedClaimantService.selectedClaimant(); as selected) {
         @if (authService.hasAccess('claimants.update')) {
           <button type="button" (click)="openEditModal(selected)">Editar accionante</button>

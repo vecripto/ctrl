@@ -3,7 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthResponse, LoginRequest, MeResponse } from '../models/auth.model';
+import { AuthResponse, LoginRequest, MeResponse, RegisterRequest, SetupStatusResponse } from '../models/auth.model';
 
 export const TOKEN_KEY = 'ctrl_auth_token';
 const USERNAME_KEY = 'ctrl_auth_username';
@@ -25,6 +25,16 @@ export class AuthService {
     return this.http
       .post<AuthResponse>(`${this.apiUrl}/login`, request)
       .pipe(tap((response) => this.setSession(response)));
+  }
+
+  register(request: RegisterRequest): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/register`, request)
+      .pipe(tap((response) => this.setSession(response)));
+  }
+
+  getSetupStatus(): Observable<SetupStatusResponse> {
+    return this.http.get<SetupStatusResponse>(`${this.apiUrl}/setup-status`);
   }
 
   logout(): void {

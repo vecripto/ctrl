@@ -31,13 +31,13 @@ public class ProceduralStageController {
     }
 
     @GetMapping
-    @RequiresResource("menu.procedural-stages")
+    @RequiresResource("menu.case-types")
     public List<ProceduralStageDto> listStages(@RequestParam(required = false) Long caseTypeId) {
         return proceduralStageService.listStages(caseTypeId);
     }
 
     @GetMapping("/{id}")
-    @RequiresResource("menu.procedural-stages")
+    @RequiresResource("menu.case-types")
     public ProceduralStageDto getStage(@PathVariable Long id) {
         return proceduralStageService.getStage(id);
     }

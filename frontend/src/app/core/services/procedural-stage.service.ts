@@ -16,7 +16,7 @@ export class ProceduralStageService {
     const params = new HttpParams().set('caseTypeId', caseTypeId);
     return this.http.get<ProceduralStage[]>(this.apiUrl, {
       params,
-      headers: resourceHeaders('menu.procedural-stages')
+      headers: resourceHeaders('menu.case-types')
     });
   }
 

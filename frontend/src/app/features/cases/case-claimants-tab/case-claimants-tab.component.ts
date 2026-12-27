@@ -4,14 +4,16 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Claimant } from '../../../core/models/claimant.model';
 import { EditLogEntry } from '../../../core/models/edit-log.model';
 import { CaseService } from '../../../core/services/case.service';
+import { ClaimantDetailModalService } from '../../../core/services/claimant-detail-modal.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedCaseService } from '../../../core/services/selected-case.service';
+import { ClaimantDetailModalComponent } from '../../claimants/claimant-detail-modal/claimant-detail-modal.component';
 import { CaseEditLogModalComponent } from '../case-edit-log-modal/case-edit-log-modal.component';
 
 @Component({
   selector: 'app-case-claimants-tab',
   standalone: true,
-  imports: [CaseEditLogModalComponent],
+  imports: [CaseEditLogModalComponent, ClaimantDetailModalComponent],
   templateUrl: './case-claimants-tab.component.html',
   styleUrl: './case-claimants-tab.component.css'
 })
@@ -27,6 +29,7 @@ export class CaseClaimantsTabComponent {
     readonly selectedCaseService: SelectedCaseService,
     readonly authService: AuthService,
     private readonly caseService: CaseService,
+    private readonly claimantDetailModalService: ClaimantDetailModalService,
     private readonly eventBus: EntityEventBusService
   ) {
     effect(() => {
@@ -48,6 +51,10 @@ export class CaseClaimantsTabComponent {
         untracked(() => this.load(legalCase!.id));
       }
     });
+  }
+
+  viewDetail(claimant: Claimant): void {
+    this.claimantDetailModalService.open(claimant);
   }
 
   removeClaimant(claimantId: number): void {

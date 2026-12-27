@@ -1,6 +1,7 @@
 import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { Role } from '../../../core/models/role.model';
+import { AuthService } from '../../../core/services/auth.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { RoleModalService } from '../../../core/services/role-modal.service';
 import { RoleService } from '../../../core/services/role.service';
@@ -31,6 +32,7 @@ export class RoleListComponent implements OnInit {
   constructor(
     private readonly roleService: RoleService,
     readonly selectedRoleService: SelectedRoleService,
+    readonly authService: AuthService,
     private readonly roleModalService: RoleModalService,
     private readonly eventBus: EntityEventBusService
   ) {

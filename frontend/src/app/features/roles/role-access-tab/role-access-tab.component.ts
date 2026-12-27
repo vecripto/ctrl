@@ -7,23 +7,17 @@ import { ResourceService } from '../../../core/services/resource.service';
 import { RoleService } from '../../../core/services/role.service';
 import { SelectedRoleService } from '../../../core/services/selected-role.service';
 
-interface ResourceGroup {
-  container: string;
-  resources: Resource[];
+interface MenuGroup {
+  menu: Resource;
+  buttons: Resource[];
 }
 
-function groupByContainer(resources: Resource[]): ResourceGroup[] {
-  const resourcesByContainer = new Map<string, Resource[]>();
+/** Mismo orden en el que aparecen las opciones en el menú lateral (shell.component.html). */
+const MENU_ORDER = ['menu.users', 'menu.roles', 'menu.claimants', 'menu.cases', 'menu.case-types'];
 
-  for (const resource of resources) {
-    const group = resourcesByContainer.get(resource.container) ?? [];
-    group.push(resource);
-    resourcesByContainer.set(resource.container, group);
-  }
-
-  return Array.from(resourcesByContainer.entries())
-    .map(([container, groupResources]) => ({ container, resources: groupResources }))
-    .sort((a, b) => a.container.localeCompare(b.container));
+function menuOrderIndex(key: string): number {
+  const index = MENU_ORDER.indexOf(key);
+  return index === -1 ? MENU_ORDER.length : index;
 }
 
 @Component({
@@ -36,15 +30,25 @@ export class RoleAccessTabComponent {
   readonly assignedResources = signal<Resource[]>([]);
   readonly allResources = signal<Resource[]>([]);
   readonly loading = signal(false);
+  readonly savingResourceIds = signal<Set<number>>(new Set());
   readonly errorMessage = signal<string | null>(null);
 
-  readonly availableResources = computed(() => {
-    const assignedIds = new Set(this.assignedResources().map((resource) => resource.id));
-    return this.allResources().filter((resource) => !assignedIds.has(resource.id));
-  });
+  private readonly assignedIds = computed(() => new Set(this.assignedResources().map((resource) => resource.id)));
 
-  readonly groupedAssignedResources = computed(() => groupByContainer(this.assignedResources()));
-  readonly groupedAvailableResources = computed(() => groupByContainer(this.availableResources()));
+  readonly menuGroups = computed<MenuGroup[]>(() => {
+    const resources = this.allResources();
+    const menus = resources
+      .filter((resource) => resource.type === 'MENU')
+      .sort((a, b) => menuOrderIndex(a.key) - menuOrderIndex(b.key));
+
+    return menus.map((menu) => {
+      const screenKey = menu.key.replace(/^menu\./, '');
+      const buttons = resources
+        .filter((resource) => resource.type === 'BUTTON' && resource.container === screenKey)
+        .sort((a, b) => a.label.localeCompare(b.label));
+      return { menu, buttons };
+    });
+  });
 
   constructor(
     readonly selectedRoleService: SelectedRoleService,
@@ -65,33 +69,49 @@ export class RoleAccessTabComponent {
     this.resourceService.listResources().subscribe((resources) => this.allResources.set(resources));
   }
 
-  addResource(resourceId: string): void {
-    const role = this.selectedRoleService.selectedRole();
-    if (!role || !resourceId) {
-      return;
-    }
-
-    this.roleService.assignResource(role.id, Number(resourceId)).subscribe({
-      next: () => {
-        this.load(role.id);
-        this.eventBus.emit({ entity: 'role-resource', id: role.id, action: 'updated' });
-      },
-      error: () => this.errorMessage.set('No se pudo asignar el acceso.')
-    });
+  isAssigned(resourceId: number): boolean {
+    return this.assignedIds().has(resourceId);
   }
 
-  removeResource(resourceId: number): void {
+  isSaving(resourceId: number): boolean {
+    return this.savingResourceIds().has(resourceId);
+  }
+
+  canToggle(resourceId: number): boolean {
+    return this.isAssigned(resourceId) ? this.authService.hasAccess('roles.access.remove') : this.authService.hasAccess('roles.access.add');
+  }
+
+  toggleResource(resource: Resource, enabled: boolean): void {
     const role = this.selectedRoleService.selectedRole();
     if (!role) {
       return;
     }
 
-    this.roleService.removeResource(role.id, resourceId).subscribe({
+    this.errorMessage.set(null);
+    this.savingResourceIds.update((ids) => new Set(ids).add(resource.id));
+
+    const request$ = enabled
+      ? this.roleService.assignResource(role.id, resource.id)
+      : this.roleService.removeResource(role.id, resource.id);
+
+    request$.subscribe({
       next: () => {
+        this.stopSaving(resource.id);
         this.load(role.id);
         this.eventBus.emit({ entity: 'role-resource', id: role.id, action: 'updated' });
       },
-      error: () => this.errorMessage.set('No se pudo quitar el acceso.')
+      error: () => {
+        this.stopSaving(resource.id);
+        this.errorMessage.set(enabled ? 'No se pudo asignar el acceso.' : 'No se pudo quitar el acceso.');
+      }
+    });
+  }
+
+  private stopSaving(resourceId: number): void {
+    this.savingResourceIds.update((ids) => {
+      const next = new Set(ids);
+      next.delete(resourceId);
+      return next;
     });
   }
 

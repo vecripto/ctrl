@@ -8,6 +8,7 @@ import com.ctrl.backend.auth.dto.AuthResponse;
 import com.ctrl.backend.auth.dto.LoginRequest;
 import com.ctrl.backend.auth.dto.MeResponse;
 import com.ctrl.backend.auth.dto.RegisterRequest;
+import com.ctrl.backend.auth.dto.SetupStatusResponse;
 import com.ctrl.backend.role.RoleRepository;
 import com.ctrl.backend.security.PermissionService;
 import com.ctrl.backend.user.User;
@@ -39,23 +40,29 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("El usuario ya existe");
+        if (userRepository.count() > 0) {
+            throw new IllegalArgumentException(
+                    "Ya existe un administrador configurado. Solicita a un administrador que cree tu usuario.");
         }
 
         User user = new User();
         user.setUsername(request.username());
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setEmail(request.email());
 
-        if (userRepository.count() == 0) {
-            roleRepository.findByName(ADMIN_ROLE_NAME).ifPresent(adminRole -> user.getRoles().add(adminRole));
-        }
+        roleRepository.findByName(ADMIN_ROLE_NAME).ifPresent(adminRole -> user.getRoles().add(adminRole));
 
         userRepository.save(user);
 
         String token = jwtService.generateToken(user.getUsername());
         return new AuthResponse(token, user.getUsername());
+    }
+
+    @Transactional(readOnly = true)
+    public SetupStatusResponse getSetupStatus() {
+        return new SetupStatusResponse(userRepository.count() == 0);
     }
 
     public AuthResponse login(LoginRequest request) {
