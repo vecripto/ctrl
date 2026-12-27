@@ -15,6 +15,22 @@
       </div>
 
       <div class="field">
+        <label for="firstName">Nombres</label>
+        <input id="firstName" type="text" formControlName="firstName" [class.invalid]="isFieldInvalid('firstName')" />
+        @if (fieldError('firstName'); as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="lastName">Apellidos</label>
+        <input id="lastName" type="text" formControlName="lastName" [class.invalid]="isFieldInvalid('lastName')" />
+        @if (fieldError('lastName'); as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </div>
+
+      <div class="field">
         <label for="email">Correo electrónico</label>
         <input id="email" type="email" formControlName="email" [class.invalid]="isFieldInvalid('email')" />
         @if (fieldError('email'); as error) {

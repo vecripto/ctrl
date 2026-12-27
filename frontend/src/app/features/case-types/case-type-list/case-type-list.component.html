@@ -2,12 +2,28 @@
   <div class="case-type-list-header">
     <h2>Tipos de caso</h2>
     <div class="header-actions">
-      <button type="button" (click)="newCaseType()">Nuevo tipo de caso</button>
-      @if (selectedCaseTypeService.selectedCaseType() && authService.hasAccess('procedural-stages.create')) {
-        <button type="button" (click)="openAddStageModal()">Nueva etapa procesal</button>
+      <button type="button" (click)="openCreateModal()">Nuevo tipo de caso</button>
+      @if (selectedCaseTypeService.selectedCaseType(); as selected) {
+        @if (authService.hasAccess('case-types.update')) {
+          <button type="button" (click)="openEditModal(selected)">Editar tipo de caso</button>
+        }
+        @if (authService.hasAccess('case-types.delete')) {
+          <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteCaseType(selected)">
+            {{ deleting() ? 'Eliminando...' : 'Eliminar tipo de caso' }}
+          </button>
+        }
+        @if (authService.hasAccess('procedural-stages.create')) {
+          <button type="button" (click)="openAddStageModal()">Nueva etapa procesal</button>
+        }
       }
     </div>
   </div>
+
+  <app-search-box placeholder="Buscar por código o nombre..." (queryChange)="searchQuery.set($event)" />
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
 
   @if (loading()) {
     <p class="hint">Cargando...</p>
@@ -21,7 +37,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (caseType of caseTypes(); track caseType.id) {
+      @for (caseType of filteredCaseTypes(); track caseType.id) {
         <tr
           [class.selected]="selectedCaseTypeService.selectedCaseType()?.id === caseType.id"
           (click)="select(caseType)"

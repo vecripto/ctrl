@@ -34,6 +34,8 @@ export class UserModalComponent {
 
     this.form = this.fb.group({
       username: [this.editingUser?.username ?? '', [Validators.required, Validators.minLength(3)]],
+      firstName: [this.editingUser?.firstName ?? '', Validators.required],
+      lastName: [this.editingUser?.lastName ?? '', Validators.required],
       email: [this.editingUser?.email ?? '', [Validators.required, Validators.email]],
       password: this.isEditMode ? [''] : ['', [Validators.required, Validators.minLength(6)]]
     });
@@ -78,8 +80,19 @@ export class UserModalComponent {
     this.errorMessage.set(null);
 
     const request$ = this.editingUser
-      ? this.userService.updateUser(this.editingUser.id, { username: raw.username!, email: raw.email! })
-      : this.userService.createUser({ username: raw.username!, email: raw.email!, password: raw.password! });
+      ? this.userService.updateUser(this.editingUser.id, {
+          username: raw.username!,
+          firstName: raw.firstName!,
+          lastName: raw.lastName!,
+          email: raw.email!
+        })
+      : this.userService.createUser({
+          username: raw.username!,
+          firstName: raw.firstName!,
+          lastName: raw.lastName!,
+          email: raw.email!,
+          password: raw.password!
+        });
 
     request$.subscribe({
       next: (saved) => {

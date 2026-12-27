@@ -33,6 +33,12 @@ public class User {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(name = "first_name", nullable = false, columnDefinition = "VARCHAR(255) NOT NULL DEFAULT ''")
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false, columnDefinition = "VARCHAR(255) NOT NULL DEFAULT ''")
+    private String lastName;
+
     @Column(nullable = false)
     private String password;
 

@@ -139,6 +139,14 @@ public class LegalCaseService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<LegalCaseDto> listCasesForAccionante(Long accionanteId) {
+        return caseAccionanteRepository.findByAccionante_Id(accionanteId).stream()
+                .map(CaseAccionante::getLegalCase)
+                .map(this::toDto)
+                .toList();
+    }
+
     @Transactional
     public void assignAccionante(Long caseId, Long accionanteId) {
         if (caseAccionanteRepository.existsByLegalCase_IdAndAccionante_Id(caseId, accionanteId)) {

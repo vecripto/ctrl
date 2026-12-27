@@ -1,4 +1,4 @@
-import { Component, effect, OnInit, signal, untracked } from '@angular/core';
+import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { CaseStatus, LegalCase } from '../../../core/models/case.model';
 import { AuthService } from '../../../core/services/auth.service';
@@ -7,12 +7,14 @@ import { CaseService } from '../../../core/services/case.service';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedCaseService } from '../../../core/services/selected-case.service';
+import { matchesSearch, SearchField } from '../../../core/utils/searchable';
+import { SearchBoxComponent } from '../../../shared/search-box/search-box.component';
 import { CaseAddAccionanteModalComponent } from '../case-add-accionante-modal/case-add-accionante-modal.component';
 
 @Component({
   selector: 'app-case-list',
   standalone: true,
-  imports: [CaseAddAccionanteModalComponent],
+  imports: [CaseAddAccionanteModalComponent, SearchBoxComponent],
   templateUrl: './case-list.component.html',
   styleUrl: './case-list.component.css'
 })
@@ -23,6 +25,16 @@ export class CaseListComponent implements OnInit {
   readonly creating = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly showAddAccionanteModal = signal(false);
+  readonly searchQuery = signal('');
+
+  private readonly searchFields: SearchField<LegalCase>[] = [
+    'code',
+    'externalCode'
+  ];
+
+  readonly filteredCases = computed(() =>
+    this.cases().filter((legalCase) => matchesSearch(legalCase, this.searchQuery(), this.searchFields))
+  );
 
   private lastHandledEvent: EntityChangeEvent | null = null;
 

@@ -35,6 +35,11 @@
   background: #c62828;
 }
 
+app-search-box {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

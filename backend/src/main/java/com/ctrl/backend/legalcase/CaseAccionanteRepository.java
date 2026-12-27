@@ -9,6 +9,8 @@ public interface CaseAccionanteRepository extends JpaRepository<CaseAccionante, 
 
     List<CaseAccionante> findByLegalCase_Id(Long caseId);
 
+    List<CaseAccionante> findByAccionante_Id(Long accionanteId);
+
     Optional<CaseAccionante> findByLegalCase_IdAndAccionante_Id(Long caseId, Long accionanteId);
 
     boolean existsByLegalCase_IdAndAccionante_Id(Long caseId, Long accionanteId);

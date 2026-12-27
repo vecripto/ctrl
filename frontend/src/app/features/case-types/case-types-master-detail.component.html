@@ -8,6 +8,10 @@
   </section>
 </div>
 
+@if (caseTypeModalService.state()) {
+  <app-case-type-modal />
+}
+
 @if (stageModalService.state()) {
   <app-case-type-stage-modal />
 }

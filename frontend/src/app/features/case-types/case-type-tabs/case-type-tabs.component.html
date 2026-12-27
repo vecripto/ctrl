@@ -1,18 +1,17 @@
 <div class="case-type-tabs">
-  <div class="tab-headers">
-    <button type="button" class="tab-header" [class.active]="activeTab() === 'general'" (click)="setActiveTab('general')">
-      Datos generales
-    </button>
-    <button type="button" class="tab-header" [class.active]="activeTab() === 'stages'" (click)="setActiveTab('stages')">
-      Etapas procesales
-    </button>
-  </div>
+  @if (selectedCaseTypeService.selectedCaseType(); as caseType) {
+    <div class="tab-headers">
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'stages'" (click)="setActiveTab('stages')">
+        Etapas procesales
+      </button>
+    </div>
 
-  <div class="tab-body">
-    @if (activeTab() === 'general') {
-      <app-case-type-form-tab />
-    } @else if (activeTab() === 'stages') {
-      <app-case-type-stages-tab />
-    }
-  </div>
+    <div class="tab-body">
+      @if (activeTab() === 'stages') {
+        <app-case-type-stages-tab />
+      }
+    </div>
+  } @else {
+    <p class="hint">Selecciona un tipo de caso para ver sus detalles.</p>
+  }
 </div>

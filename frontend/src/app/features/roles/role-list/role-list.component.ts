@@ -1,20 +1,30 @@
-import { Component, effect, OnInit, signal, untracked } from '@angular/core';
+import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { Role } from '../../../core/models/role.model';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { RoleModalService } from '../../../core/services/role-modal.service';
 import { RoleService } from '../../../core/services/role.service';
 import { SelectedRoleService } from '../../../core/services/selected-role.service';
+import { matchesSearch, SearchField } from '../../../core/utils/searchable';
+import { SearchBoxComponent } from '../../../shared/search-box/search-box.component';
 
 @Component({
   selector: 'app-role-list',
   standalone: true,
+  imports: [SearchBoxComponent],
   templateUrl: './role-list.component.html',
   styleUrl: './role-list.component.css'
 })
 export class RoleListComponent implements OnInit {
   readonly roles = signal<Role[]>([]);
   readonly loading = signal(false);
+  readonly searchQuery = signal('');
+
+  private readonly searchFields: SearchField<Role>[] = ['name', 'description'];
+
+  readonly filteredRoles = computed(() =>
+    this.roles().filter((role) => matchesSearch(role, this.searchQuery(), this.searchFields))
+  );
 
   private lastHandledEvent: EntityChangeEvent | null = null;
 

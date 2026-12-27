@@ -9,6 +9,8 @@
     </div>
   </div>
 
+  <app-search-box placeholder="Buscar por nombre o descripción" (queryChange)="searchQuery.set($event)" />
+
   @if (loading()) {
     <p class="hint">Cargando...</p>
   }
@@ -22,7 +24,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (role of roles(); track role.id) {
+      @for (role of filteredRoles(); track role.id) {
         <tr
           [class.selected]="selectedRoleService.selectedRole()?.id === role.id"
           (click)="select(role)"

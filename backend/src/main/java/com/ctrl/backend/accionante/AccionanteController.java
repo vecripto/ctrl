@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ctrl.backend.accionante.dto.AccionanteDto;
 import com.ctrl.backend.accionante.dto.AccionanteRequest;
+import com.ctrl.backend.legalcase.LegalCaseService;
+import com.ctrl.backend.legalcase.dto.LegalCaseDto;
 import com.ctrl.backend.security.RequiresResource;
 
 import jakarta.validation.Valid;
@@ -24,9 +26,11 @@ import jakarta.validation.Valid;
 public class AccionanteController {
 
     private final AccionanteService accionanteService;
+    private final LegalCaseService legalCaseService;
 
-    public AccionanteController(AccionanteService accionanteService) {
+    public AccionanteController(AccionanteService accionanteService, LegalCaseService legalCaseService) {
         this.accionanteService = accionanteService;
+        this.legalCaseService = legalCaseService;
     }
 
     @GetMapping
@@ -58,5 +62,11 @@ public class AccionanteController {
     public ResponseEntity<Void> deleteAccionante(@PathVariable Long id) {
         accionanteService.deleteAccionante(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/cases")
+    @RequiresResource("menu.accionantes")
+    public List<LegalCaseDto> getCasesForAccionante(@PathVariable Long id) {
+        return legalCaseService.listCasesForAccionante(id);
     }
 }

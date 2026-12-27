@@ -1,0 +1,11 @@
+<div class="search-box">
+  <input
+    type="text"
+    [placeholder]="placeholder"
+    [value]="query"
+    (input)="onInput($any($event.target).value)"
+  />
+  @if (query) {
+    <button type="button" class="clear-button" (click)="clear()" title="Limpiar búsqueda">×</button>
+  }
+</div>

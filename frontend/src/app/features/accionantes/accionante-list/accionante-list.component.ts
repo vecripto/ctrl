@@ -1,4 +1,4 @@
-import { Component, effect, OnInit, signal, untracked } from '@angular/core';
+import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { Accionante } from '../../../core/models/accionante.model';
 import { AccionanteModalService } from '../../../core/services/accionante-modal.service';
@@ -7,10 +7,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedAccionanteService } from '../../../core/services/selected-accionante.service';
+import { matchesSearch, SearchField } from '../../../core/utils/searchable';
+import { SearchBoxComponent } from '../../../shared/search-box/search-box.component';
 
 @Component({
   selector: 'app-accionante-list',
   standalone: true,
+  imports: [SearchBoxComponent],
   templateUrl: './accionante-list.component.html',
   styleUrl: './accionante-list.component.css'
 })
@@ -18,6 +21,16 @@ export class AccionanteListComponent implements OnInit {
   readonly accionantes = signal<Accionante[]>([]);
   readonly loading = signal(false);
   readonly deleting = signal(false);
+  readonly searchQuery = signal('');
+
+  private readonly searchFields: SearchField<Accionante>[] = [
+    'name',
+    'documentNumber'
+  ];
+
+  readonly filteredAccionantes = computed(() =>
+    this.accionantes().filter((accionante) => matchesSearch(accionante, this.searchQuery(), this.searchFields))
+  );
 
   private lastHandledEvent: EntityChangeEvent | null = null;
 

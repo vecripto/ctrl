@@ -31,3 +31,9 @@
   flex: 1;
   overflow: auto;
 }
+
+.hint {
+  padding: 1rem 1.25rem;
+  color: #777;
+  font-size: 0.9rem;
+}

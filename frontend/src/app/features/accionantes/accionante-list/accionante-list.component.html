@@ -16,6 +16,8 @@
     </div>
   </div>
 
+  <app-search-box placeholder="Buscar por nombre o documento" (queryChange)="searchQuery.set($event)" />
+
   @if (loading()) {
     <p class="hint">Cargando...</p>
   }
@@ -31,7 +33,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (accionante of accionantes(); track accionante.id) {
+      @for (accionante of filteredAccionantes(); track accionante.id) {
         <tr
           [class.selected]="selectedAccionanteService.selectedAccionante()?.id === accionante.id"
           (click)="select(accionante)"

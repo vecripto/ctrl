@@ -21,6 +21,8 @@
     </div>
   </div>
 
+  <app-search-box placeholder="Buscar por código" (queryChange)="searchQuery.set($event)" />
+
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   }
@@ -40,7 +42,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (legalCase of cases(); track legalCase.id) {
+      @for (legalCase of filteredCases(); track legalCase.id) {
         <tr
           [class.selected]="selectedCaseService.selectedCase()?.id === legalCase.id"
           (click)="select(legalCase)"

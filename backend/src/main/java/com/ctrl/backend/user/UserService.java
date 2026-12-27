@@ -39,6 +39,8 @@ public class UserService {
 
         User user = new User();
         user.setUsername(request.username());
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setEmail(request.email());
         userRepository.save(user);
@@ -54,6 +56,8 @@ public class UserService {
         }
 
         user.setUsername(request.username());
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
         user.setEmail(request.email());
         userRepository.save(user);
         return toDto(user);
@@ -101,6 +105,7 @@ public class UserService {
     }
 
     private UserSummaryDto toDto(User user) {
-        return new UserSummaryDto(user.getId(), user.getUsername(), user.getEmail(), user.getRoles().size());
+        return new UserSummaryDto(
+                user.getId(), user.getUsername(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getRoles().size());
     }
 }

@@ -1,20 +1,30 @@
-import { Component, effect, OnInit, signal, untracked } from '@angular/core';
+import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedUserService } from '../../../core/services/selected-user.service';
 import { UserModalService } from '../../../core/services/user-modal.service';
 import { UserService } from '../../../core/services/user.service';
 import { UserSummary } from '../../../core/models/user.model';
+import { matchesSearch, SearchField } from '../../../core/utils/searchable';
+import { SearchBoxComponent } from '../../../shared/search-box/search-box.component';
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
+  imports: [SearchBoxComponent],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css'
 })
 export class UserListComponent implements OnInit {
   readonly users = signal<UserSummary[]>([]);
   readonly loading = signal(false);
+  readonly searchQuery = signal('');
+
+  private readonly searchFields: SearchField<UserSummary>[] = ['username', 'firstName', 'lastName'];
+
+  readonly filteredUsers = computed(() =>
+    this.users().filter((user) => matchesSearch(user, this.searchQuery(), this.searchFields))
+  );
 
   private lastHandledEvent: EntityChangeEvent | null = null;
 

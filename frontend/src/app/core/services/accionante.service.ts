@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { resourceHeaders } from '../http/resource-header';
 import { Accionante, AccionanteRequest } from '../models/accionante.model';
+import { LegalCase } from '../models/case.model';
 
 @Injectable({ providedIn: 'root' })
 export class AccionanteService {
@@ -32,5 +33,9 @@ export class AccionanteService {
 
   deleteAccionante(accionanteId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${accionanteId}`, { headers: resourceHeaders('accionantes.delete') });
+  }
+
+  getCases(accionanteId: number): Observable<LegalCase[]> {
+    return this.http.get<LegalCase[]>(`${this.apiUrl}/${accionanteId}/cases`, { headers: resourceHeaders('menu.accionantes') });
   }
 }

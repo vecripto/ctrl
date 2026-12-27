@@ -31,6 +31,20 @@
   cursor: pointer;
 }
 
+.case-type-list-header button.delete-button {
+  background: #c62828;
+}
+
+.error {
+  color: #c62828;
+  font-size: 0.85rem;
+}
+
+app-search-box {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
