@@ -4,8 +4,8 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { resourceHeaders } from '../http/resource-header';
-import { Accionante } from '../models/accionante.model';
-import { LegalCase, LegalCaseRequest } from '../models/case.model';
+import { Claimant } from '../models/claimant.model';
+import { CaseProceduralStage, LegalCase, LegalCaseRequest } from '../models/case.model';
 import { EditLogEntry } from '../models/edit-log.model';
 
 @Injectable({ providedIn: 'root' })
@@ -30,26 +30,32 @@ export class CaseService {
     return this.http.delete<void>(`${this.apiUrl}/${caseId}`, { headers: resourceHeaders('cases.delete') });
   }
 
-  getAccionantes(caseId: number): Observable<Accionante[]> {
-    return this.http.get<Accionante[]>(`${this.apiUrl}/${caseId}/accionantes`, { headers: resourceHeaders('menu.cases') });
+  getClaimants(caseId: number): Observable<Claimant[]> {
+    return this.http.get<Claimant[]>(`${this.apiUrl}/${caseId}/claimants`, { headers: resourceHeaders('menu.cases') });
   }
 
-  assignAccionante(caseId: number, accionanteId: number): Observable<void> {
+  assignClaimant(caseId: number, claimantId: number): Observable<void> {
     return this.http.post<void>(
-      `${this.apiUrl}/${caseId}/accionantes/${accionanteId}`,
+      `${this.apiUrl}/${caseId}/claimants/${claimantId}`,
       {},
-      { headers: resourceHeaders('cases.accionantes.add') }
+      { headers: resourceHeaders('cases.claimants.add') }
     );
   }
 
-  removeAccionante(caseId: number, accionanteId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${caseId}/accionantes/${accionanteId}`, {
-      headers: resourceHeaders('cases.accionantes.remove')
+  removeClaimant(caseId: number, claimantId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${caseId}/claimants/${claimantId}`, {
+      headers: resourceHeaders('cases.claimants.remove')
     });
   }
 
-  getAccionanteLogs(caseId: number): Observable<EditLogEntry[]> {
-    return this.http.get<EditLogEntry[]>(`${this.apiUrl}/${caseId}/accionantes/logs`, {
+  getClaimantLogs(caseId: number): Observable<EditLogEntry[]> {
+    return this.http.get<EditLogEntry[]>(`${this.apiUrl}/${caseId}/claimants/logs`, {
+      headers: resourceHeaders('menu.cases')
+    });
+  }
+
+  getProceduralStages(caseId: number): Observable<CaseProceduralStage[]> {
+    return this.http.get<CaseProceduralStage[]>(`${this.apiUrl}/${caseId}/procedural-stages`, {
       headers: resourceHeaders('menu.cases')
     });
   }

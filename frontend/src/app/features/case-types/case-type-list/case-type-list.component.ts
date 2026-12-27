@@ -25,7 +25,7 @@ export class CaseTypeListComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly searchQuery = signal('');
 
-  private readonly searchFields: SearchField<CaseTypeOption>[] = ['code', 'name'];
+  private readonly searchFields: SearchField<CaseTypeOption>[] = ['code', 'name', (caseType) => this.natureLabel(caseType.nature)];
 
   readonly filteredCaseTypes = computed(() =>
     this.caseTypes().filter((caseType) => matchesSearch(caseType, this.searchQuery(), this.searchFields))
@@ -59,6 +59,10 @@ export class CaseTypeListComponent implements OnInit {
 
   select(caseType: CaseTypeOption): void {
     this.selectedCaseTypeService.select(caseType);
+  }
+
+  natureLabel(nature: CaseTypeOption['nature']): string {
+    return nature === 'PUBLICA' ? 'Pública' : 'Privada';
   }
 
   openCreateModal(): void {

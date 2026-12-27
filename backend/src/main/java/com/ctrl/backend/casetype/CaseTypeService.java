@@ -45,6 +45,7 @@ public class CaseTypeService {
         CaseType caseType = new CaseType();
         caseType.setCode(request.code());
         caseType.setName(request.name());
+        caseType.setNature(request.nature());
         caseTypeRepository.save(caseType);
         return toDto(caseType);
     }
@@ -59,6 +60,7 @@ public class CaseTypeService {
 
         caseType.setCode(request.code());
         caseType.setName(request.name());
+        caseType.setNature(request.nature());
         caseTypeRepository.save(caseType);
         return toDto(caseType);
     }
@@ -80,6 +82,6 @@ public class CaseTypeService {
     }
 
     private CaseTypeDto toDto(CaseType caseType) {
-        return new CaseTypeDto(caseType.getId(), caseType.getCode(), caseType.getName());
+        return new CaseTypeDto(caseType.getId(), caseType.getCode(), caseType.getName(), caseType.getNature());
     }
 }

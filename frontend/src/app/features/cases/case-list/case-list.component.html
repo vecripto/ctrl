@@ -14,8 +14,8 @@
             {{ deleting() ? 'Eliminando...' : 'Eliminar caso' }}
           </button>
         }
-        @if (authService.hasAccess('cases.accionantes.add')) {
-          <button type="button" (click)="openAddAccionanteModal()">Agregar accionante</button>
+        @if (authService.hasAccess('cases.claimants.add')) {
+          <button type="button" (click)="openAddClaimantModal()">Agregar accionante</button>
         }
       }
     </div>
@@ -51,7 +51,7 @@
           <td>{{ legalCase.externalCode || '-' }}</td>
           <td>{{ legalCase.caseTypeName || '-' }}</td>
           <td>{{ statusLabel(legalCase.status) }}</td>
-          <td>{{ legalCase.accionanteCount }}</td>
+          <td>{{ legalCase.claimantCount }}</td>
         </tr>
       } @empty {
         <tr>
@@ -61,7 +61,7 @@
     </tbody>
   </table>
 
-  @if (showAddAccionanteModal()) {
-    <app-case-add-accionante-modal (closed)="showAddAccionanteModal.set(false)" />
+  @if (showAddClaimantModal()) {
+    <app-case-add-claimant-modal (closed)="showAddClaimantModal.set(false)" />
   }
 </div>

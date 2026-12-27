@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <app-search-box placeholder="Buscar por código o nombre..." (queryChange)="searchQuery.set($event)" />
+  <app-search-box placeholder="Buscar por código, nombre o naturaleza..." (queryChange)="searchQuery.set($event)" />
 
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
@@ -34,6 +34,7 @@
       <tr>
         <th>Código</th>
         <th>Nombre</th>
+        <th>Naturaleza</th>
       </tr>
     </thead>
     <tbody>
@@ -44,10 +45,11 @@
         >
           <td>{{ caseType.code }}</td>
           <td>{{ caseType.name }}</td>
+          <td>{{ natureLabel(caseType.nature) }}</td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="2" class="hint">No hay tipos de caso registrados.</td>
+          <td colspan="3" class="hint">No hay tipos de caso registrados.</td>
         </tr>
       }
     </tbody>

@@ -15,5 +15,5 @@ public record LegalCaseDto(
         Instant createdAt,
         Long createdByUserId,
         String createdByUsername,
-        int accionanteCount) {
+        int claimantCount) {
 }

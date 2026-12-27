@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { DocumentType } from '../models/accionante.model';
+import { DocumentType } from '../models/claimant.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentTypeService {

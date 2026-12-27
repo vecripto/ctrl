@@ -9,12 +9,12 @@ import { EntityChangeEvent, EntityEventBusService } from '../../../core/services
 import { SelectedCaseService } from '../../../core/services/selected-case.service';
 import { matchesSearch, SearchField } from '../../../core/utils/searchable';
 import { SearchBoxComponent } from '../../../shared/search-box/search-box.component';
-import { CaseAddAccionanteModalComponent } from '../case-add-accionante-modal/case-add-accionante-modal.component';
+import { CaseAddClaimantModalComponent } from '../case-add-claimant-modal/case-add-claimant-modal.component';
 
 @Component({
   selector: 'app-case-list',
   standalone: true,
-  imports: [CaseAddAccionanteModalComponent, SearchBoxComponent],
+  imports: [CaseAddClaimantModalComponent, SearchBoxComponent],
   templateUrl: './case-list.component.html',
   styleUrl: './case-list.component.css'
 })
@@ -24,7 +24,7 @@ export class CaseListComponent implements OnInit {
   readonly deleting = signal(false);
   readonly creating = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly showAddAccionanteModal = signal(false);
+  readonly showAddClaimantModal = signal(false);
   readonly searchQuery = signal('');
 
   private readonly searchFields: SearchField<LegalCase>[] = [
@@ -49,7 +49,7 @@ export class CaseListComponent implements OnInit {
     effect(() => {
       const event = this.eventBus.lastEvent();
       const isNewRelevantEvent =
-        event && event !== this.lastHandledEvent && (event.entity === 'case' || event.entity === 'case-accionantes');
+        event && event !== this.lastHandledEvent && (event.entity === 'case' || event.entity === 'case-claimants');
 
       if (isNewRelevantEvent) {
         this.lastHandledEvent = event;
@@ -98,8 +98,8 @@ export class CaseListComponent implements OnInit {
     this.caseModalService.openForEdit(legalCase);
   }
 
-  openAddAccionanteModal(): void {
-    this.showAddAccionanteModal.set(true);
+  openAddClaimantModal(): void {
+    this.showAddClaimantModal.set(true);
   }
 
   async deleteCase(legalCase: LegalCase): Promise<void> {

@@ -1,7 +1,7 @@
 <div class="case-tabs">
   @if (selectedCaseService.selectedCase(); as legalCase) {
     <div class="tab-headers">
-      <button type="button" class="tab-header" [class.active]="activeTab() === 'accionantes'" (click)="setActiveTab('accionantes')">
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'claimants'" (click)="setActiveTab('claimants')">
         Accionantes
       </button>
       <button type="button" class="tab-header" [class.active]="activeTab() === 'data'" (click)="setActiveTab('data')">
@@ -13,17 +13,22 @@
       <button type="button" class="tab-header" [class.active]="activeTab() === 'relevantFacts'" (click)="setActiveTab('relevantFacts')">
         Hechos relevantes
       </button>
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'stages'" (click)="setActiveTab('stages')">
+        Etapas procesales
+      </button>
     </div>
 
     <div class="tab-body">
-      @if (activeTab() === 'accionantes') {
-        <app-case-accionantes-tab />
+      @if (activeTab() === 'claimants') {
+        <app-case-claimants-tab />
       } @else if (activeTab() === 'data') {
         <app-case-data-tab />
       } @else if (activeTab() === 'facts') {
         <app-case-fact-tab />
       } @else if (activeTab() === 'relevantFacts') {
         <app-case-relevant-fact-tab />
+      } @else if (activeTab() === 'stages') {
+        <app-case-procedural-stages-tab />
       }
     </div>
   } @else {

@@ -1,0 +1,58 @@
+<div class="claimant-list">
+  <div class="claimant-list-header">
+    <h2>Accionantes</h2>
+    <div class="header-actions">
+      <button type="button" (click)="openCreateModal()">Nuevo accionante</button>
+      @if (selectedClaimantService.selectedClaimant(); as selected) {
+        @if (authService.hasAccess('claimants.update')) {
+          <button type="button" (click)="openEditModal(selected)">Editar accionante</button>
+        }
+        @if (authService.hasAccess('claimants.delete')) {
+          <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteClaimant(selected)">
+            {{ deleting() ? 'Eliminando...' : 'Eliminar accionante' }}
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  <app-search-box placeholder="Buscar por nombre o documento" (queryChange)="searchQuery.set($event)" />
+
+  @if (loading()) {
+    <p class="hint">Cargando...</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombres</th>
+        <th>Apellidos</th>
+        <th>Tipo</th>
+        <th>Documento</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+        <th>Ciudad</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (claimant of filteredClaimants(); track claimant.id) {
+        <tr
+          [class.selected]="selectedClaimantService.selectedClaimant()?.id === claimant.id"
+          (click)="select(claimant)"
+        >
+          <td>{{ claimant.firstName }}</td>
+          <td>{{ claimant.lastName }}</td>
+          <td>{{ claimant.personType === 'NATURAL' ? 'Natural' : 'Jurídica' }}</td>
+          <td>{{ claimant.documentTypeCode }} {{ claimant.documentNumber }}</td>
+          <td>{{ claimant.primaryPhone }}</td>
+          <td>{{ claimant.primaryEmail }}</td>
+          <td>{{ claimant.city }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="hint">No hay accionantes registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

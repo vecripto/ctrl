@@ -15,13 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ctrl.backend.audit.EditAction;
 import com.ctrl.backend.casetype.CaseType;
 import com.ctrl.backend.casetype.CaseTypeRepository;
-import com.ctrl.backend.accionante.Accionante;
-import com.ctrl.backend.accionante.AccionanteRepository;
-import com.ctrl.backend.accionante.dto.AccionanteDto;
+import com.ctrl.backend.claimant.Claimant;
+import com.ctrl.backend.claimant.ClaimantRepository;
+import com.ctrl.backend.claimant.dto.ClaimantDto;
 import com.ctrl.backend.documenttype.DocumentType;
-import com.ctrl.backend.legalcase.dto.CaseAccionanteLogDto;
+import com.ctrl.backend.legalcase.dto.CaseClaimantLogDto;
+import com.ctrl.backend.legalcase.dto.CaseProceduralStageDto;
 import com.ctrl.backend.legalcase.dto.LegalCaseDto;
 import com.ctrl.backend.legalcase.dto.LegalCaseRequest;
+import com.ctrl.backend.proceduralstage.ProceduralStage;
+import com.ctrl.backend.proceduralstage.ProceduralStageRepository;
 import com.ctrl.backend.security.CurrentUserService;
 import com.ctrl.backend.user.User;
 
@@ -29,11 +32,13 @@ import com.ctrl.backend.user.User;
 public class LegalCaseService {
 
     private final LegalCaseRepository legalCaseRepository;
-    private final AccionanteRepository accionanteRepository;
-    private final CaseAccionanteRepository caseAccionanteRepository;
-    private final CaseAccionanteLogRepository caseAccionanteLogRepository;
+    private final ClaimantRepository claimantRepository;
+    private final CaseClaimantRepository caseClaimantRepository;
+    private final CaseClaimantLogRepository caseClaimantLogRepository;
     private final CaseCodeSequenceRepository caseCodeSequenceRepository;
     private final CaseTypeRepository caseTypeRepository;
+    private final ProceduralStageRepository proceduralStageRepository;
+    private final CaseProceduralStageRepository caseProceduralStageRepository;
     private final CurrentUserService currentUserService;
 
     @Value("${app.case.code-salt}")
@@ -41,18 +46,22 @@ public class LegalCaseService {
 
     public LegalCaseService(
             LegalCaseRepository legalCaseRepository,
-            AccionanteRepository accionanteRepository,
-            CaseAccionanteRepository caseAccionanteRepository,
-            CaseAccionanteLogRepository caseAccionanteLogRepository,
+            ClaimantRepository claimantRepository,
+            CaseClaimantRepository caseClaimantRepository,
+            CaseClaimantLogRepository caseClaimantLogRepository,
             CaseCodeSequenceRepository caseCodeSequenceRepository,
             CaseTypeRepository caseTypeRepository,
+            ProceduralStageRepository proceduralStageRepository,
+            CaseProceduralStageRepository caseProceduralStageRepository,
             CurrentUserService currentUserService) {
         this.legalCaseRepository = legalCaseRepository;
-        this.accionanteRepository = accionanteRepository;
-        this.caseAccionanteRepository = caseAccionanteRepository;
-        this.caseAccionanteLogRepository = caseAccionanteLogRepository;
+        this.claimantRepository = claimantRepository;
+        this.caseClaimantRepository = caseClaimantRepository;
+        this.caseClaimantLogRepository = caseClaimantLogRepository;
         this.caseCodeSequenceRepository = caseCodeSequenceRepository;
         this.caseTypeRepository = caseTypeRepository;
+        this.proceduralStageRepository = proceduralStageRepository;
+        this.caseProceduralStageRepository = caseProceduralStageRepository;
         this.currentUserService = currentUserService;
     }
 
@@ -83,11 +92,36 @@ public class LegalCaseService {
     public LegalCaseDto updateCase(Long caseId, LegalCaseRequest request) {
         LegalCase legalCase = findCase(caseId);
 
-        legalCase.setCaseType(findCaseType(request.caseTypeId()));
+        CaseType previousCaseType = legalCase.getCaseType();
+        CaseType newCaseType = findCaseType(request.caseTypeId());
+        boolean caseTypeChanged = previousCaseType == null || !previousCaseType.getId().equals(newCaseType.getId());
+
+        legalCase.setCaseType(newCaseType);
         legalCase.setExternalCode(request.externalCode());
         legalCase.setStatus(request.status());
         legalCaseRepository.save(legalCase);
+
+        if (caseTypeChanged) {
+            regenerateProceduralStages(legalCase, newCaseType);
+        }
+
         return toDto(legalCase);
+    }
+
+    private void regenerateProceduralStages(LegalCase legalCase, CaseType caseType) {
+        caseProceduralStageRepository.deleteByLegalCase_Id(legalCase.getId());
+
+        List<ProceduralStage> templates = proceduralStageRepository.findByCaseType_Id(caseType.getId());
+        for (ProceduralStage template : templates) {
+            CaseProceduralStage copy = new CaseProceduralStage();
+            copy.setLegalCase(legalCase);
+            copy.setSourceStage(template);
+            copy.setName(template.getName());
+            copy.setSequenceOrder(template.getSequenceOrder());
+            copy.setDueBusinessDays(template.getDueBusinessDays());
+            copy.setEstimatedHours(template.getEstimatedHours());
+            caseProceduralStageRepository.save(copy);
+        }
     }
 
     private String generateCode() {
@@ -132,69 +166,79 @@ public class LegalCaseService {
     }
 
     @Transactional(readOnly = true)
-    public List<AccionanteDto> getAccionantesForCase(Long caseId) {
+    public List<ClaimantDto> getClaimantsForCase(Long caseId) {
         findCase(caseId);
-        return caseAccionanteRepository.findByLegalCase_Id(caseId).stream()
-                .map(caseAccionante -> toAccionanteDto(caseAccionante.getAccionante()))
+        return caseClaimantRepository.findByLegalCase_Id(caseId).stream()
+                .map(caseClaimant -> toClaimantDto(caseClaimant.getClaimant()))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<LegalCaseDto> listCasesForAccionante(Long accionanteId) {
-        return caseAccionanteRepository.findByAccionante_Id(accionanteId).stream()
-                .map(CaseAccionante::getLegalCase)
+    public List<LegalCaseDto> listCasesForClaimant(Long claimantId) {
+        return caseClaimantRepository.findByClaimant_Id(claimantId).stream()
+                .map(CaseClaimant::getLegalCase)
                 .map(this::toDto)
                 .toList();
     }
 
     @Transactional
-    public void assignAccionante(Long caseId, Long accionanteId) {
-        if (caseAccionanteRepository.existsByLegalCase_IdAndAccionante_Id(caseId, accionanteId)) {
+    public void assignClaimant(Long caseId, Long claimantId) {
+        if (caseClaimantRepository.existsByLegalCase_IdAndClaimant_Id(caseId, claimantId)) {
             throw new IllegalArgumentException("El accionante ya está asociado al caso");
         }
 
         LegalCase legalCase = findCase(caseId);
-        Accionante accionante = findAccionante(accionanteId);
+        Claimant claimant = findClaimant(claimantId);
 
-        CaseAccionante caseAccionante = new CaseAccionante();
-        caseAccionante.setLegalCase(legalCase);
-        caseAccionante.setAccionante(accionante);
-        caseAccionanteRepository.save(caseAccionante);
+        CaseClaimant caseClaimant = new CaseClaimant();
+        caseClaimant.setLegalCase(legalCase);
+        caseClaimant.setClaimant(claimant);
+        caseClaimantRepository.save(caseClaimant);
 
-        recordAccionanteLog(legalCase, accionante, EditAction.CREATED);
+        recordClaimantLog(legalCase, claimant, EditAction.CREATED);
     }
 
     @Transactional
-    public void removeAccionante(Long caseId, Long accionanteId) {
-        CaseAccionante caseAccionante = caseAccionanteRepository.findByLegalCase_IdAndAccionante_Id(caseId, accionanteId)
+    public void removeClaimant(Long caseId, Long claimantId) {
+        CaseClaimant caseClaimant = caseClaimantRepository.findByLegalCase_IdAndClaimant_Id(caseId, claimantId)
                 .orElseThrow(() -> new IllegalArgumentException("El accionante no está asociado al caso"));
 
-        LegalCase legalCase = caseAccionante.getLegalCase();
-        Accionante accionante = caseAccionante.getAccionante();
-        caseAccionanteRepository.delete(caseAccionante);
+        LegalCase legalCase = caseClaimant.getLegalCase();
+        Claimant claimant = caseClaimant.getClaimant();
+        caseClaimantRepository.delete(caseClaimant);
 
-        recordAccionanteLog(legalCase, accionante, EditAction.DELETED);
+        recordClaimantLog(legalCase, claimant, EditAction.DELETED);
     }
 
     @Transactional(readOnly = true)
-    public List<CaseAccionanteLogDto> listAccionanteLogs(Long caseId) {
+    public List<CaseClaimantLogDto> listClaimantLogs(Long caseId) {
         findCase(caseId);
-        return caseAccionanteLogRepository.findByLegalCase_IdOrderByEditedAtDesc(caseId).stream()
-                .map(this::toAccionanteLogDto)
+        return caseClaimantLogRepository.findByLegalCase_IdOrderByEditedAtDesc(caseId).stream()
+                .map(this::toClaimantLogDto)
                 .toList();
     }
 
-    private void recordAccionanteLog(LegalCase legalCase, Accionante accionante, EditAction action) {
+    @Transactional(readOnly = true)
+    public List<CaseProceduralStageDto> listProceduralStagesForCase(Long caseId) {
+        findCase(caseId);
+        return caseProceduralStageRepository.findByLegalCase_IdOrderBySequenceOrderAsc(caseId).stream()
+                .map(this::toCaseProceduralStageDto)
+                .toList();
+    }
+
+    private void recordClaimantLog(LegalCase legalCase, Claimant claimant, EditAction action) {
         User currentUser = currentUserService.getCurrentUser();
 
-        CaseAccionanteLog log = new CaseAccionanteLog();
+        CaseClaimantLog log = new CaseClaimantLog();
         log.setLegalCase(legalCase);
-        log.setAccionanteId(accionante.getId());
-        log.setAccionanteName(accionante.getName());
+        log.setClaimantId(claimant.getId());
+        String firstName = claimant.getFirstName() == null ? "" : claimant.getFirstName();
+        String lastName = claimant.getLastName() == null ? "" : claimant.getLastName();
+        log.setClaimantName((firstName + " " + lastName).trim());
         log.setAction(action);
         log.setEditedAt(Instant.now());
         log.setEditedBy(currentUser);
-        caseAccionanteLogRepository.save(log);
+        caseClaimantLogRepository.save(log);
     }
 
     private LegalCase findCase(Long caseId) {
@@ -202,8 +246,8 @@ public class LegalCaseService {
                 .orElseThrow(() -> new IllegalArgumentException("El caso no existe"));
     }
 
-    private Accionante findAccionante(Long accionanteId) {
-        return accionanteRepository.findById(accionanteId)
+    private Claimant findClaimant(Long claimantId) {
+        return claimantRepository.findById(claimantId)
                 .orElseThrow(() -> new IllegalArgumentException("El accionante no existe"));
     }
 
@@ -226,29 +270,48 @@ public class LegalCaseService {
                 legalCase.getCreatedAt(),
                 createdBy.getId(),
                 createdBy.getUsername(),
-                legalCase.getCaseAccionantes().size());
+                legalCase.getCaseClaimants().size());
     }
 
-    private CaseAccionanteLogDto toAccionanteLogDto(CaseAccionanteLog log) {
+    private CaseProceduralStageDto toCaseProceduralStageDto(CaseProceduralStage stage) {
+        return new CaseProceduralStageDto(
+                stage.getId(),
+                stage.getName(),
+                stage.getSequenceOrder(),
+                stage.getDueBusinessDays(),
+                stage.getEstimatedHours(),
+                stage.getLegalCase().getId(),
+                stage.getSourceStage().getId());
+    }
+
+    private CaseClaimantLogDto toClaimantLogDto(CaseClaimantLog log) {
         User editedBy = log.getEditedBy();
-        return new CaseAccionanteLogDto(
-                log.getId(), log.getAccionanteName(), log.getAction(), log.getEditedAt(), editedBy.getId(), editedBy.getUsername());
+        return new CaseClaimantLogDto(
+                log.getId(), log.getClaimantName(), log.getAction(), log.getEditedAt(), editedBy.getId(), editedBy.getUsername());
     }
 
-    private AccionanteDto toAccionanteDto(Accionante accionante) {
-        DocumentType documentType = accionante.getDocumentType();
-        return new AccionanteDto(
-                accionante.getId(),
-                accionante.getName(),
-                accionante.getPersonType(),
-                documentType.getId(),
-                documentType.getCode(),
-                documentType.getName(),
-                accionante.getDocumentNumber(),
-                accionante.getPrimaryPhone(),
-                accionante.getPrimaryEmail(),
-                accionante.getBirthDate(),
-                accionante.getDocumentIssueDate(),
-                accionante.getBirthPlace());
+    private ClaimantDto toClaimantDto(Claimant claimant) {
+        DocumentType documentType = claimant.getDocumentType();
+        return new ClaimantDto(
+                claimant.getId(),
+                claimant.getFirstName(),
+                claimant.getLastName(),
+                claimant.getPersonType(),
+                documentType == null ? null : documentType.getId(),
+                documentType == null ? null : documentType.getCode(),
+                documentType == null ? null : documentType.getName(),
+                claimant.getDocumentNumber(),
+                claimant.getDocumentIssuePlace(),
+                claimant.getPrimaryPhone(),
+                claimant.getPrimaryEmail(),
+                claimant.getSecondaryPhone(),
+                claimant.getSecondaryEmail(),
+                claimant.getBirthDate(),
+                claimant.getDocumentIssueDate(),
+                claimant.getBirthPlace(),
+                claimant.getAddress(),
+                claimant.getCity(),
+                claimant.getDepartment(),
+                claimant.getCountry());
     }
 }

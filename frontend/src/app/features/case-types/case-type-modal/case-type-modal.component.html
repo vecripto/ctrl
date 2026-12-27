@@ -22,6 +22,17 @@
         }
       </div>
 
+      <div class="field">
+        <label for="nature">Naturaleza</label>
+        <select id="nature" formControlName="nature" [class.invalid]="isFieldInvalid('nature')">
+          <option value="PRIVADA">Privada</option>
+          <option value="PUBLICA">Pública</option>
+        </select>
+        @if (fieldError('nature'); as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </div>
+
       @if (errorMessage()) {
         <p class="error">{{ errorMessage() }}</p>
       }

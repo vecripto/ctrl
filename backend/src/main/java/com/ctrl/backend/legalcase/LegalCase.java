@@ -60,10 +60,10 @@ public class LegalCase {
     private User createdBy;
 
     @OneToMany(mappedBy = "legalCase", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CaseAccionante> caseAccionantes = new ArrayList<>();
+    private List<CaseClaimant> caseClaimants = new ArrayList<>();
 
     @OneToMany(mappedBy = "legalCase", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CaseAccionanteLog> caseAccionanteLogs = new ArrayList<>();
+    private List<CaseClaimantLog> caseClaimantLogs = new ArrayList<>();
 
     @OneToMany(mappedBy = "legalCase", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CaseData> caseData = new ArrayList<>();
@@ -73,4 +73,7 @@ public class LegalCase {
 
     @OneToMany(mappedBy = "legalCase", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CaseRelevantFact> caseRelevantFacts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "legalCase", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CaseProceduralStage> caseProceduralStages = new ArrayList<>();
 }

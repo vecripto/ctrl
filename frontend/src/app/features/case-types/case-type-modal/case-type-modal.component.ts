@@ -34,7 +34,8 @@ export class CaseTypeModalComponent {
 
     this.form = this.fb.group({
       code: [this.editingCaseType?.code ?? '', Validators.required],
-      name: [this.editingCaseType?.name ?? '', Validators.required]
+      name: [this.editingCaseType?.name ?? '', Validators.required],
+      nature: [this.editingCaseType?.nature ?? 'PRIVADA', Validators.required]
     });
   }
 
@@ -66,7 +67,8 @@ export class CaseTypeModalComponent {
     const raw = this.form.getRawValue();
     const request = {
       code: raw.code!,
-      name: raw.name!
+      name: raw.name!,
+      nature: raw.nature!
     };
 
     this.saving.set(true);

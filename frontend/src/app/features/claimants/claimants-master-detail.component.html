@@ -1,0 +1,13 @@
+<div class="master-detail">
+  <section class="master-pane">
+    <app-claimant-list />
+  </section>
+
+  <section class="detail-pane">
+    <app-claimant-tabs />
+  </section>
+</div>
+
+@if (claimantModalService.state()) {
+  <app-claimant-modal />
+}

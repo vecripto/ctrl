@@ -1,0 +1,22 @@
+<div class="claimant-tabs">
+  @if (selectedClaimantService.selectedClaimant(); as claimant) {
+    <div class="tab-headers">
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'detail'" (click)="setActiveTab('detail')">
+        Detalle
+      </button>
+      <button type="button" class="tab-header" [class.active]="activeTab() === 'cases'" (click)="setActiveTab('cases')">
+        Casos
+      </button>
+    </div>
+
+    <div class="tab-body">
+      @if (activeTab() === 'detail') {
+        <app-claimant-detail-tab />
+      } @else if (activeTab() === 'cases') {
+        <app-claimant-cases-tab />
+      }
+    </div>
+  } @else {
+    <p class="hint">Selecciona un accionante para ver sus detalles.</p>
+  }
+</div>

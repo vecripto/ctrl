@@ -59,13 +59,15 @@
   color: #555;
 }
 
-.field input {
+.field input,
+.field select {
   padding: 0.45rem;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
 
-.field input.invalid {
+.field input.invalid,
+.field select.invalid {
   border-color: #c62828;
 }
 

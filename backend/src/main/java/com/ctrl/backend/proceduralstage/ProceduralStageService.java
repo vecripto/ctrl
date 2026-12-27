@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ctrl.backend.casetype.CaseType;
 import com.ctrl.backend.casetype.CaseTypeRepository;
+import com.ctrl.backend.legalcase.CaseProceduralStageRepository;
 import com.ctrl.backend.proceduralstage.dto.ProceduralStageDto;
 import com.ctrl.backend.proceduralstage.dto.ProceduralStageRequest;
 
@@ -16,11 +17,15 @@ public class ProceduralStageService {
 
     private final ProceduralStageRepository proceduralStageRepository;
     private final CaseTypeRepository caseTypeRepository;
+    private final CaseProceduralStageRepository caseProceduralStageRepository;
 
     public ProceduralStageService(
-            ProceduralStageRepository proceduralStageRepository, CaseTypeRepository caseTypeRepository) {
+            ProceduralStageRepository proceduralStageRepository,
+            CaseTypeRepository caseTypeRepository,
+            CaseProceduralStageRepository caseProceduralStageRepository) {
         this.proceduralStageRepository = proceduralStageRepository;
         this.caseTypeRepository = caseTypeRepository;
+        this.caseProceduralStageRepository = caseProceduralStageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +75,11 @@ public class ProceduralStageService {
     @Transactional
     public void deleteStage(Long stageId) {
         ProceduralStage stage = findStage(stageId);
+
+        if (caseProceduralStageRepository.existsBySourceStage_Id(stageId)) {
+            throw new IllegalArgumentException("No se puede eliminar la etapa procesal porque ya fue copiada a uno o más casos");
+        }
+
         proceduralStageRepository.delete(stage);
     }
 

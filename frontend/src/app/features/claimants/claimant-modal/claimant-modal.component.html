@@ -1,0 +1,197 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditMode ? 'Editar accionante' : 'Nuevo accionante' }}</h3>
+      <button type="button" class="modal-close" (click)="close()" title="Cerrar">×</button>
+    </div>
+
+    <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()">
+      <fieldset class="form-section">
+        <legend>Identidad</legend>
+        <div class="section-grid">
+          <div class="field">
+            <label for="firstName">Nombres</label>
+            <input id="firstName" type="text" formControlName="firstName" [class.invalid]="isFieldInvalid('firstName')" />
+            @if (fieldError('firstName'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="lastName">Apellidos</label>
+            <input id="lastName" type="text" formControlName="lastName" [class.invalid]="isFieldInvalid('lastName')" />
+            @if (fieldError('lastName'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="personType">Tipo de persona</label>
+            <select id="personType" formControlName="personType">
+              <option value="NATURAL">Natural</option>
+              <option value="JURIDICA">Jurídica</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="birthDate">Fecha de nacimiento</label>
+            <input id="birthDate" type="date" formControlName="birthDate" [class.invalid]="isFieldInvalid('birthDate')" />
+            @if (fieldError('birthDate'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="birthPlace">Lugar de nacimiento</label>
+            <input id="birthPlace" type="text" formControlName="birthPlace" [class.invalid]="isFieldInvalid('birthPlace')" />
+            @if (fieldError('birthPlace'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>Documento</legend>
+        <div class="section-grid">
+          <div class="field">
+            <label for="documentTypeId">Tipo de documento</label>
+            <select id="documentTypeId" formControlName="documentTypeId" [class.invalid]="isFieldInvalid('documentTypeId')">
+              <option value="">Sin especificar</option>
+              @for (documentType of documentTypes(); track documentType.id) {
+                <option [value]="documentType.id">{{ documentType.name }}</option>
+              }
+            </select>
+            @if (fieldError('documentTypeId'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="documentNumber">Número de documento</label>
+            <input
+              id="documentNumber"
+              type="text"
+              formControlName="documentNumber"
+              [class.invalid]="isFieldInvalid('documentNumber')"
+            />
+            @if (fieldError('documentNumber'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="documentIssueDate">Fecha de expedición del documento</label>
+            <input
+              id="documentIssueDate"
+              type="date"
+              formControlName="documentIssueDate"
+              [class.invalid]="isFieldInvalid('documentIssueDate')"
+            />
+            @if (fieldError('documentIssueDate'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="documentIssuePlace">Lugar de expedición del documento</label>
+            <input
+              id="documentIssuePlace"
+              type="text"
+              formControlName="documentIssuePlace"
+              [class.invalid]="isFieldInvalid('documentIssuePlace')"
+            />
+            @if (fieldError('documentIssuePlace'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>Geolocalización</legend>
+        <div class="section-grid">
+          <div class="field">
+            <label for="address">Dirección</label>
+            <input id="address" type="text" formControlName="address" [class.invalid]="isFieldInvalid('address')" />
+            @if (fieldError('address'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="city">Ciudad / Municipio</label>
+            <input id="city" type="text" formControlName="city" [class.invalid]="isFieldInvalid('city')" />
+            @if (fieldError('city'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="department">Departamento</label>
+            <input id="department" type="text" formControlName="department" [class.invalid]="isFieldInvalid('department')" />
+            @if (fieldError('department'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="country">País</label>
+            <input id="country" type="text" formControlName="country" [class.invalid]="isFieldInvalid('country')" />
+            @if (fieldError('country'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>Contacto</legend>
+        <div class="section-grid">
+          <div class="field">
+            <label for="primaryPhone">Teléfono principal</label>
+            <input id="primaryPhone" type="text" formControlName="primaryPhone" [class.invalid]="isFieldInvalid('primaryPhone')" />
+            @if (fieldError('primaryPhone'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="primaryEmail">Correo principal</label>
+            <input id="primaryEmail" type="email" formControlName="primaryEmail" [class.invalid]="isFieldInvalid('primaryEmail')" />
+            @if (fieldError('primaryEmail'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="secondaryPhone">Teléfono secundario</label>
+            <input id="secondaryPhone" type="text" formControlName="secondaryPhone" [class.invalid]="isFieldInvalid('secondaryPhone')" />
+            @if (fieldError('secondaryPhone'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="secondaryEmail">Correo secundario</label>
+            <input id="secondaryEmail" type="email" formControlName="secondaryEmail" [class.invalid]="isFieldInvalid('secondaryEmail')" />
+            @if (fieldError('secondaryEmail'); as error) {
+              <span class="field-error">{{ error }}</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Crear accionante' }}
+        </button>
+        <button type="button" class="cancel-button" (click)="close()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

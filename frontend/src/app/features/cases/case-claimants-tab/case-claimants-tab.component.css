@@ -1,0 +1,117 @@
+.claimants-tab {
+  padding: 1rem 1.25rem;
+}
+
+.claimants-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.claimants-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.claimants-header button.secondary-button {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  background: #777;
+  color: #fff;
+  cursor: pointer;
+}
+
+.claimant-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 720px;
+}
+
+.detail-section {
+  border: 1px solid #e2e3e8;
+  border-radius: 6px;
+  padding: 0.75rem 1.25rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+.detail-section h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.detail-label {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.remove-button {
+  justify-self: flex-start;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #fff;
+  background: #c62828;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e3e8;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.group-header {
+  text-align: center;
+  background: #f4f5f9;
+  color: #3f51b5;
+  font-weight: 600;
+}
+
+.actions-cell {
+  text-align: right;
+}
+
+.actions-cell button {
+  padding: 0.35rem 0.7rem;
+  border: none;
+  border-radius: 4px;
+  background: #c62828;
+  color: #fff;
+  cursor: pointer;
+}
+
+.hint {
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.error {
+  color: #c62828;
+  font-size: 0.85rem;
+}

@@ -1,12 +1,16 @@
+export type CaseNature = 'PUBLICA' | 'PRIVADA';
+
 export interface CaseTypeOption {
   id: number;
   code: string;
   name: string;
+  nature: CaseNature;
 }
 
 export interface CaseTypeRequest {
   code: string;
   name: string;
+  nature: CaseNature;
 }
 
 export type CaseStatus = 'PROSPECTO' | 'ASIGNADO' | 'CERRADO';
@@ -22,11 +26,21 @@ export interface LegalCase {
   createdAt: string;
   createdByUserId: number;
   createdByUsername: string;
-  accionanteCount: number;
+  claimantCount: number;
 }
 
 export interface LegalCaseRequest {
   caseTypeId: number;
   externalCode: string | null;
   status: CaseStatus;
+}
+
+export interface CaseProceduralStage {
+  id: number;
+  name: string;
+  sequenceOrder: number;
+  dueBusinessDays: number | null;
+  estimatedHours: number;
+  legalCaseId: number;
+  sourceStageId: number;
 }
