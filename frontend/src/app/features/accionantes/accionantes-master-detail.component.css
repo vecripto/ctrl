@@ -4,16 +4,8 @@
   flex-direction: column;
 }
 
-.master-pane {
-  flex: 1 1 60%;
-  min-height: 0;
-  overflow: auto;
-  border-bottom: 1px solid #e2e3e8;
-  background: #fff;
-}
-
-.detail-pane {
-  flex: 1 1 40%;
+.pane {
+  flex: 1;
   min-height: 0;
   overflow: auto;
   background: #fff;

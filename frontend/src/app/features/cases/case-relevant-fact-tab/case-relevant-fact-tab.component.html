@@ -1,0 +1,57 @@
+<div class="entries-tab">
+  <div class="entries-header">
+    <h3>Hechos relevantes</h3>
+    <div class="header-actions">
+      @if (authService.hasAccess('cases.relevant-facts.create')) {
+        <button type="button" (click)="openCreateModal()">Agregar hecho relevante</button>
+      }
+      <button type="button" class="secondary-button" (click)="openDeletedModal()">Ver eliminados</button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="hint">Cargando hechos relevantes...</p>
+  } @else if (entries().length === 0) {
+    <p class="hint">Este caso no tiene hechos relevantes registrados.</p>
+  } @else {
+    <div class="entry-list">
+      @for (entry of entries(); track entry.id) {
+        <div class="entry-card">
+          <p class="entry-content">{{ entry.content }}</p>
+          <div class="entry-audit">
+            <span>Creado por {{ entry.createdByUsername }} el {{ entry.createdAt | date: 'medium' }}</span>
+            <span>Última edición por {{ entry.updatedByUsername }} el {{ entry.updatedAt | date: 'medium' }}</span>
+          </div>
+          <div class="entry-actions">
+            @if (authService.hasAccess('cases.relevant-facts.update')) {
+              <button type="button" (click)="editEntry(entry)">Editar</button>
+            }
+            <button type="button" (click)="viewLogs(entry)">Ver historial</button>
+            @if (authService.hasAccess('cases.relevant-facts.delete')) {
+              <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteEntry(entry)">
+                Eliminar
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (viewingLogs(); as logs) {
+    <app-case-edit-log-modal title="Historial de ediciones del hecho relevante" [logs]="logs" (closed)="closeLogs()" />
+  }
+
+  @if (viewingDeleted(); as deleted) {
+    <app-case-deleted-modal
+      title="Hechos relevantes eliminados"
+      [entries]="deleted"
+      (closed)="closeDeletedModal()"
+      (viewLogs)="viewLogs($event)"
+    />
+  }
+</div>

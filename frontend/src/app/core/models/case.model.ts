@@ -9,16 +9,24 @@ export interface CaseTypeRequest {
   name: string;
 }
 
+export type CaseStatus = 'PROSPECTO' | 'ASIGNADO' | 'CERRADO';
+
 export interface LegalCase {
   id: number;
   code: string;
-  caseTypeId: number;
-  caseTypeCode: string;
-  caseTypeName: string;
+  externalCode: string | null;
+  status: CaseStatus;
+  caseTypeId: number | null;
+  caseTypeCode: string | null;
+  caseTypeName: string | null;
+  createdAt: string;
+  createdByUserId: number;
+  createdByUsername: string;
   accionanteCount: number;
 }
 
 export interface LegalCaseRequest {
-  code: string;
   caseTypeId: number;
+  externalCode: string | null;
+  status: CaseStatus;
 }

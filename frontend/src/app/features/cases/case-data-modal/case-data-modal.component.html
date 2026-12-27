@@ -1,0 +1,29 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditMode ? 'Editar dato' : 'Nuevo dato' }}</h3>
+      <button type="button" class="modal-close" (click)="close()" title="Cerrar">×</button>
+    </div>
+
+    <form class="modal-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field">
+        <label for="content">Dato</label>
+        <textarea id="content" rows="8" formControlName="content" [class.invalid]="isFieldInvalid('content')"></textarea>
+        @if (fieldError('content'); as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Crear dato' }}
+        </button>
+        <button type="button" class="cancel-button" (click)="close()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

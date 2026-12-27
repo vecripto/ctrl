@@ -1,4 +1,9 @@
 <div class="accionantes-tab">
+  <div class="accionantes-header">
+    <h3>Accionantes</h3>
+    <button type="button" class="secondary-button" (click)="viewLogs()">Ver historial</button>
+  </div>
+
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   }
@@ -84,5 +89,13 @@
         </tbody>
       </table>
     </div>
+  }
+
+  @if (viewingLogs(); as logs) {
+    <app-case-edit-log-modal
+      title="Historial de accionantes del caso"
+      [logs]="logs"
+      (closed)="closeLogs()"
+    />
   }
 </div>

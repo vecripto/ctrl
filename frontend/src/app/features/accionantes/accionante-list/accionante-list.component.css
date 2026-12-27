@@ -17,6 +17,11 @@
   font-size: 1.1rem;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .accionante-list-header button {
   padding: 0.4rem 0.8rem;
   border: none;
@@ -24,6 +29,10 @@
   background: #3f51b5;
   color: #fff;
   cursor: pointer;
+}
+
+.accionante-list-header button.delete-button {
+  background: #c62828;
 }
 
 table {

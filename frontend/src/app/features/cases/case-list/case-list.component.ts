@@ -1,8 +1,10 @@
 import { Component, effect, OnInit, signal, untracked } from '@angular/core';
 
-import { LegalCase } from '../../../core/models/case.model';
+import { CaseStatus, LegalCase } from '../../../core/models/case.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { CaseModalService } from '../../../core/services/case-modal.service';
 import { CaseService } from '../../../core/services/case.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { EntityChangeEvent, EntityEventBusService } from '../../../core/services/entity-event-bus.service';
 import { SelectedCaseService } from '../../../core/services/selected-case.service';
 import { CaseAddAccionanteModalComponent } from '../case-add-accionante-modal/case-add-accionante-modal.component';
@@ -17,6 +19,9 @@ import { CaseAddAccionanteModalComponent } from '../case-add-accionante-modal/ca
 export class CaseListComponent implements OnInit {
   readonly cases = signal<LegalCase[]>([]);
   readonly loading = signal(false);
+  readonly deleting = signal(false);
+  readonly creating = signal(false);
+  readonly errorMessage = signal<string | null>(null);
   readonly showAddAccionanteModal = signal(false);
 
   private lastHandledEvent: EntityChangeEvent | null = null;
@@ -25,6 +30,8 @@ export class CaseListComponent implements OnInit {
     private readonly caseService: CaseService,
     readonly selectedCaseService: SelectedCaseService,
     readonly authService: AuthService,
+    private readonly caseModalService: CaseModalService,
+    private readonly confirmDialogService: ConfirmDialogService,
     private readonly eventBus: EntityEventBusService
   ) {
     effect(() => {
@@ -47,12 +54,58 @@ export class CaseListComponent implements OnInit {
     this.selectedCaseService.select(legalCase);
   }
 
-  newCase(): void {
-    this.selectedCaseService.select(null);
+  statusLabel(status: CaseStatus): string {
+    switch (status) {
+      case 'PROSPECTO':
+        return 'Prospecto';
+      case 'ASIGNADO':
+        return 'Asignado';
+      case 'CERRADO':
+        return 'Cerrado';
+    }
+  }
+
+  createCase(): void {
+    this.creating.set(true);
+    this.errorMessage.set(null);
+
+    this.caseService.createCase().subscribe({
+      next: (saved) => {
+        this.creating.set(false);
+        this.selectedCaseService.select(saved);
+        this.eventBus.emit({ entity: 'case', id: saved.id, action: 'created' });
+      },
+      error: (err) => {
+        this.creating.set(false);
+        this.errorMessage.set(typeof err.error === 'string' ? err.error : 'No se pudo crear el caso.');
+      }
+    });
+  }
+
+  openEditModal(legalCase: LegalCase): void {
+    this.caseModalService.openForEdit(legalCase);
   }
 
   openAddAccionanteModal(): void {
     this.showAddAccionanteModal.set(true);
+  }
+
+  async deleteCase(legalCase: LegalCase): Promise<void> {
+    const confirmed = await this.confirmDialogService.confirm(`¿Eliminar el caso "${legalCase.code}"?`);
+    if (!confirmed) {
+      return;
+    }
+
+    this.deleting.set(true);
+
+    this.caseService.deleteCase(legalCase.id).subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.selectedCaseService.select(null);
+        this.eventBus.emit({ entity: 'case', id: legalCase.id, action: 'deleted' });
+      },
+      error: () => this.deleting.set(false)
+    });
   }
 
   private loadCases(): void {

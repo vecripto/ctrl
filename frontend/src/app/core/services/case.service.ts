@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { resourceHeaders } from '../http/resource-header';
 import { Accionante } from '../models/accionante.model';
 import { LegalCase, LegalCaseRequest } from '../models/case.model';
+import { EditLogEntry } from '../models/edit-log.model';
 
 @Injectable({ providedIn: 'root' })
 export class CaseService {
@@ -17,8 +18,8 @@ export class CaseService {
     return this.http.get<LegalCase[]>(this.apiUrl, { headers: resourceHeaders('menu.cases') });
   }
 
-  createCase(request: LegalCaseRequest): Observable<LegalCase> {
-    return this.http.post<LegalCase>(this.apiUrl, request, { headers: resourceHeaders('cases.create') });
+  createCase(): Observable<LegalCase> {
+    return this.http.post<LegalCase>(this.apiUrl, null, { headers: resourceHeaders('cases.create') });
   }
 
   updateCase(caseId: number, request: LegalCaseRequest): Observable<LegalCase> {
@@ -44,6 +45,12 @@ export class CaseService {
   removeAccionante(caseId: number, accionanteId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${caseId}/accionantes/${accionanteId}`, {
       headers: resourceHeaders('cases.accionantes.remove')
+    });
+  }
+
+  getAccionanteLogs(caseId: number): Observable<EditLogEntry[]> {
+    return this.http.get<EditLogEntry[]>(`${this.apiUrl}/${caseId}/accionantes/logs`, {
+      headers: resourceHeaders('menu.cases')
     });
   }
 }

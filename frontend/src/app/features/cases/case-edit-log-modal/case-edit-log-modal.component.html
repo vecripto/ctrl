@@ -1,0 +1,27 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ title }}</h3>
+      <button type="button" class="modal-close" (click)="close()" title="Cerrar">×</button>
+    </div>
+
+    <div class="modal-body">
+      @if (logs.length === 0) {
+        <p class="hint">No hay ediciones registradas.</p>
+      } @else {
+        <div class="log-list">
+          @for (log of logs; track log.id) {
+            <div class="log-entry">
+              <div class="log-meta">
+                <span class="log-action" [class.created]="log.action === 'CREATED'">{{ actionLabel(log.action) }}</span>
+                <span>{{ log.editedByUsername }}</span>
+                <span>{{ log.editedAt | date: 'medium' }}</span>
+              </div>
+              <p class="log-content">{{ log.content }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

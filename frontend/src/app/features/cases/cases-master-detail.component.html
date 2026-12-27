@@ -7,3 +7,19 @@
     <app-case-tabs />
   </section>
 </div>
+
+@if (caseModalService.state()) {
+  <app-case-modal />
+}
+
+@if (caseDataModalService.state()) {
+  <app-case-data-modal />
+}
+
+@if (caseFactModalService.state()) {
+  <app-case-fact-modal />
+}
+
+@if (caseRelevantFactModalService.state()) {
+  <app-case-relevant-fact-modal />
+}

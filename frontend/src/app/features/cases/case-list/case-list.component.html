@@ -2,12 +2,28 @@
   <div class="case-list-header">
     <h2>Casos</h2>
     <div class="header-actions">
-      <button type="button" (click)="newCase()">Nuevo caso</button>
-      @if (selectedCaseService.selectedCase() && authService.hasAccess('cases.accionantes.add')) {
-        <button type="button" (click)="openAddAccionanteModal()">Agregar accionante</button>
+      <button type="button" [disabled]="creating()" (click)="createCase()">
+        {{ creating() ? 'Creando...' : 'Nuevo caso' }}
+      </button>
+      @if (selectedCaseService.selectedCase(); as selected) {
+        @if (authService.hasAccess('cases.update')) {
+          <button type="button" (click)="openEditModal(selected)">Editar caso</button>
+        }
+        @if (authService.hasAccess('cases.delete')) {
+          <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteCase(selected)">
+            {{ deleting() ? 'Eliminando...' : 'Eliminar caso' }}
+          </button>
+        }
+        @if (authService.hasAccess('cases.accionantes.add')) {
+          <button type="button" (click)="openAddAccionanteModal()">Agregar accionante</button>
+        }
       }
     </div>
   </div>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
 
   @if (loading()) {
     <p class="hint">Cargando...</p>
@@ -17,7 +33,9 @@
     <thead>
       <tr>
         <th>Código</th>
+        <th>Código externo</th>
         <th>Tipo de caso</th>
+        <th>Estado</th>
         <th>Accionantes</th>
       </tr>
     </thead>
@@ -28,12 +46,14 @@
           (click)="select(legalCase)"
         >
           <td>{{ legalCase.code }}</td>
-          <td>{{ legalCase.caseTypeName }}</td>
+          <td>{{ legalCase.externalCode || '-' }}</td>
+          <td>{{ legalCase.caseTypeName || '-' }}</td>
+          <td>{{ statusLabel(legalCase.status) }}</td>
           <td>{{ legalCase.accionanteCount }}</td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="3" class="hint">No hay casos registrados.</td>
+          <td colspan="5" class="hint">No hay casos registrados.</td>
         </tr>
       }
     </tbody>

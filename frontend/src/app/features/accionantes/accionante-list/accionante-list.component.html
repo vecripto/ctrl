@@ -1,7 +1,19 @@
 <div class="accionante-list">
   <div class="accionante-list-header">
     <h2>Accionantes</h2>
-    <button type="button" (click)="newAccionante()">Nuevo accionante</button>
+    <div class="header-actions">
+      <button type="button" (click)="openCreateModal()">Nuevo accionante</button>
+      @if (selectedAccionanteService.selectedAccionante(); as selected) {
+        @if (authService.hasAccess('accionantes.update')) {
+          <button type="button" (click)="openEditModal(selected)">Editar accionante</button>
+        }
+        @if (authService.hasAccess('accionantes.delete')) {
+          <button type="button" class="delete-button" [disabled]="deleting()" (click)="deleteAccionante(selected)">
+            {{ deleting() ? 'Eliminando...' : 'Eliminar accionante' }}
+          </button>
+        }
+      }
+    </div>
   </div>
 
   @if (loading()) {

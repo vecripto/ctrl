@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ctrl.backend.accionante.dto.AccionanteDto;
+import com.ctrl.backend.legalcase.dto.CaseAccionanteLogDto;
 import com.ctrl.backend.legalcase.dto.LegalCaseDto;
 import com.ctrl.backend.legalcase.dto.LegalCaseRequest;
 import com.ctrl.backend.security.RequiresResource;
@@ -44,8 +45,8 @@ public class LegalCaseController {
 
     @PostMapping
     @RequiresResource("cases.create")
-    public ResponseEntity<LegalCaseDto> createCase(@Valid @RequestBody LegalCaseRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(legalCaseService.createCase(request));
+    public ResponseEntity<LegalCaseDto> createCase() {
+        return ResponseEntity.status(HttpStatus.CREATED).body(legalCaseService.createCase());
     }
 
     @PutMapping("/{id}")
@@ -79,5 +80,11 @@ public class LegalCaseController {
     public ResponseEntity<Void> removeAccionante(@PathVariable Long id, @PathVariable Long accionanteId) {
         legalCaseService.removeAccionante(id, accionanteId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/accionantes/logs")
+    @RequiresResource("menu.cases")
+    public List<CaseAccionanteLogDto> getAccionanteLogs(@PathVariable Long id) {
+        return legalCaseService.listAccionanteLogs(id);
     }
 }

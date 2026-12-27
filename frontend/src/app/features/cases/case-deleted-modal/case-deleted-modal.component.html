@@ -1,0 +1,29 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ title }}</h3>
+      <button type="button" class="modal-close" (click)="close()" title="Cerrar">×</button>
+    </div>
+
+    <div class="modal-body">
+      @if (entries.length === 0) {
+        <p class="hint">No hay registros eliminados.</p>
+      } @else {
+        <div class="entry-list">
+          @for (entry of entries; track entry.id) {
+            <div class="entry-card">
+              <p class="entry-content">{{ entry.content }}</p>
+              <div class="entry-audit">
+                <span>Creado por {{ entry.createdByUsername }} el {{ entry.createdAt | date: 'medium' }}</span>
+                <span>Eliminado por {{ entry.deletedByUsername }} el {{ entry.deletedAt | date: 'medium' }}</span>
+              </div>
+              <div class="entry-actions">
+                <button type="button" (click)="viewLogs.emit(entry)">Ver historial de ediciones</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

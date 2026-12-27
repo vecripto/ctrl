@@ -31,6 +31,10 @@
   cursor: pointer;
 }
 
+.case-list-header button.delete-button {
+  background: #c62828;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -58,5 +62,10 @@ tbody tr.selected {
 
 .hint {
   color: #777;
+  font-size: 0.85rem;
+}
+
+.error {
+  color: #c62828;
   font-size: 0.85rem;
 }
